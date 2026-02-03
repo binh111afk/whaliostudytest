@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= document.name %> - Whalio Study</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== WHALIO DOCUMENT VIEWER - FLOATING PAPER DESIGN ==================== */
+        :root {
+            --header-height: 64px;
+            --bg-canvas: #e5e7eb;
+            --bg-header: #ffffff;
+            --shadow-header: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-paper: 0 4px 24px rgba(0, 0, 0, 0.12), 0 0 48px rgba(0, 0, 0, 0.06);
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #667eea;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-canvas);
+        }
+        
+        /* ==================== HEADER TOOLBAR ==================== */
+        .viewer-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: var(--bg-header);
+            box-shadow: var(--shadow-header);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 0;
+            flex: 1;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        
+        .nav-logo img {
+            height: 36px;
+            width: auto;
+        }
+        
+        /* ==================== NAV CENTER ==================== */
+        .nav-center {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f3f4f6;
+            padding: 6px 10px;
+            border-radius: 50px;
+        }
+        
+        .nav-item {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background: #e5e7eb;
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+        
+        .btn-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateX(-2px);
+        }
+        
+        .doc-info {
+            min-width: 0;
+        }
+        
+        .doc-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 0;
+            line-height: 1.3;
+        }
+        
+        .doc-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        
+        .doc-meta .badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        
+        .badge-pdf { background: #fef2f2; color: #dc2626; }
+        .badge-word { background: #eff6ff; color: #2563eb; }
+        .badge-excel { background: #f0fdf4; color: #16a34a; }
+        .badge-ppt { background: #fef3c7; color: #d97706; }
+        .badge-image { background: #f5f3ff; color: #7c3aed; }
+        .badge-default { background: #f3f4f6; color: #6b7280; }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .btn-action {
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text-primary);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            color: var(--text-primary);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        /* ==================== MAIN CANVAS (Gray Background) ==================== */
+        .viewer-canvas {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-canvas);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        /* ==================== FLOATING PAPER (Document Container) ==================== */
+        .paper-container {
+            width: 90%;
+            max-width: 1200px;
+            height: calc(100vh - var(--header-height) - 48px);
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-paper);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .paper-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            z-index: 5;
+        }
+        
+        .viewer-embed {
+            width: 100%;
+            height: calc(100% - 80px);
+            border: none;
+            background: #ffffff;
+        }
+        
+        /* ==================== DOCUMENT FRAME HEADER ==================== */
+        .doc-frame-header {
+            height: 80px;
+            background: #ffffff;
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            gap: 16px;
+        }
+        
+        .doc-frame-logo {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .doc-frame-logo i {
+            font-size: 1.6rem;
+            color: #ffffff;
+        }
+        
+        .doc-frame-title-wrapper {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .doc-frame-brand {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .doc-frame-brand img {
+            height: 16px;
+            width: auto;
+        }
+        
+        .doc-frame-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .doc-frame-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .doc-frame-header {
+                height: 70px;
+                padding: 10px 16px;
+                gap: 12px;
+            }
+            
+            .doc-frame-logo {
+                width: 44px;
+                height: 44px;
+            }
+            
+            .doc-frame-logo i {
+                font-size: 1.3rem;
+            }
+            
+            .doc-frame-title {
+                font-size: 1rem;
+            }
+            
+            .viewer-embed {
+                height: calc(100% - 70px);
+            }
+        }
+        
+        /* ==================== IMAGE VIEWER ==================== */
+        .image-viewer {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            overflow: auto;
+            padding: 20px;
+        }
+        
+        .image-viewer img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* ==================== UNSUPPORTED / FALLBACK VIEW ==================== */
+        .fallback-view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #f9fafb 0%, #f3f4f6 100%);
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .fallback-icon-wrapper {
+            width: 120px;
+            height: 150px;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            position: relative;
+        }
+        
+        .fallback-icon-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #e5e7eb 50%, #ffffff 50%);
+            border-bottom-left-radius: 8px;
+        }
+        
+        .fallback-icon-wrapper i {
+            font-size: 3.5rem;
+        }
+        
+        .icon-pdf { color: #dc2626; }
+        .icon-word { color: #2563eb; }
+        .icon-excel { color: #16a34a; }
+        .icon-ppt { color: #d97706; }
+        .icon-image { color: #7c3aed; }
+        .icon-default { color: #6b7280; }
+        
+        .fallback-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .fallback-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            max-width: 300px;
+        }
+        
+        .fallback-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+        
+        .btn-open-doc {
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-open-doc:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+        
+        .btn-open-doc i {
+            font-size: 1.1rem;
+        }
+        
+        /* Download link below button */
+        .download-link {
+            margin-top: 16px;
+            font-size: 0.875rem;
+            color: var(--accent-color);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .download-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        /* ==================== MOBILE RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            :root {
+                --header-height: 56px;
+            }
+            
+            .viewer-header {
+                padding: 0 12px;
+            }
+            
+            .header-left {
+                gap: 8px;
+            }
+            
+            .nav-logo {
+                display: none;
+            }
+            
+            .nav-center {
+                padding: 4px 6px;
+                gap: 4px;
+            }
+            
+            .nav-item {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .nav-item svg {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .btn-back {
+                width: 36px;
+                height: 36px;
+                font-size: 0.95rem;
+            }
+            
+            .doc-info {
+                display: none;
+            }
+            
+            .btn-action span {
+                display: none;
+            }
+            
+            .btn-action {
+                padding: 10px 14px;
+            }
+            
+            .btn-action i {
+                font-size: 1.1rem;
+            }
+            
+            /* Mobile: Full width paper */
+            .viewer-canvas {
+                padding: 0;
+            }
+            
+            .paper-container {
+                width: 100%;
+                height: calc(100vh - var(--header-height));
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .paper-container::before {
+                display: none;
+            }
+            
+            /* Mobile: Always show fallback for PDF/Office */
+            .mobile-fallback {
+                display: flex !important;
+            }
+            
+            .desktop-viewer {
+                display: none !important;
+            }
+            
+            .fallback-icon-wrapper {
+                width: 100px;
+                height: 130px;
+            }
+            
+            .fallback-icon-wrapper i {
+                font-size: 2.8rem;
+            }
+            
+            .fallback-title {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .mobile-fallback {
+                display: none !important;
+            }
+            
+            .desktop-viewer {
+                display: block !important;
+            }
+        }
+        
+        /* ==================== LOADING ANIMATION ==================== */
+        .loading-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #e5e7eb;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        .loading-text {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ==================== KEYBOARD HINT (Desktop) ==================== */
+        .keyboard-hints {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+        
+        .kbd-hint {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .kbd-hint kbd {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-family: inherit;
+        }
+        
+        @media (max-width: 768px) {
+            .keyboard-hints {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%
+        // ==================== SMART VIEWER LOGIC ====================
+        const docPath = document.path || '';
+        const docName = document.name || 'Tài liệu';
+        const docSize = document.size ? (document.size / 1024 / 1024).toFixed(2) + ' MB' : '';
+        const docUploader = document.uploader || 'Ẩn danh';
+        const docDate = document.date || '';
+        
+        // Detect file extension
+        const getFileExtension = (url) => {
+            const match = url.match(/\.([a-zA-Z0-9]+)(?:\?|$)/);
+            return match ? match[1].toLowerCase() : '';
+        };
+        const fileExt = getFileExtension(docPath);
+        
+        // Categorize file types
+        const pdfFormats = ['pdf'];
+        const imageFormats = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'];
+        const officeFormats = ['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt'];
+        
+        const isPDF = pdfFormats.includes(fileExt);
+        const isImage = imageFormats.includes(fileExt);
+        const isOffice = officeFormats.includes(fileExt);
+        
+        // Specific office types
+        const isWord = ['docx', 'doc'].includes(fileExt);
+        const isExcel = ['xlsx', 'xls'].includes(fileExt);
+        const isPPT = ['pptx', 'ppt'].includes(fileExt);
+        
+        // Microsoft Office Viewer URL
+        const msViewerUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(docPath)}`;
+        
+        // File type icon & colors
+        let fileIcon = 'bi-file-earmark-fill';
+        let iconClass = 'icon-default';
+        let badgeClass = 'badge-default';
+        let fileTypeName = fileExt.toUpperCase();
+        
+        if (isPDF) {
+            fileIcon = 'bi-file-earmark-pdf-fill';
+            iconClass = 'icon-pdf';
+            badgeClass = 'badge-pdf';
+            fileTypeName = 'PDF';
+        } else if (isWord) {
+            fileIcon = 'bi-file-earmark-word-fill';
+            iconClass = 'icon-word';
+            badgeClass = 'badge-word';
+            fileTypeName = 'Word';
+        } else if (isExcel) {
+            fileIcon = 'bi-file-earmark-excel-fill';
+            iconClass = 'icon-excel';
+            badgeClass = 'badge-excel';
+            fileTypeName = 'Excel';
+        } else if (isPPT) {
+            fileIcon = 'bi-file-earmark-ppt-fill';
+            iconClass = 'icon-ppt';
+            badgeClass = 'badge-ppt';
+            fileTypeName = 'PowerPoint';
+        } else if (isImage) {
+            fileIcon = 'bi-file-earmark-image-fill';
+            iconClass = 'icon-image';
+            badgeClass = 'badge-image';
+            fileTypeName = 'Hình ảnh';
+        }
+    %>
+    
+    <!-- ==================== HEADER TOOLBAR ==================== -->
+    <header class="viewer-header">
+        <div class="header-left">
+            <!-- Logo -->
+            <a href="/" class="nav-logo">
+                <img src="/img/logo.png" alt="Logo Whalio">
+            </a>
+            
+            <!-- Nav Center -->
+            <nav class="nav-center">
+                <a href="/" class="nav-item" title="Trang chủ">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                </a>
+                <a href="/#library" class="nav-item active" title="Kho tài liệu">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                        </path>
+                    </svg>
+                </a>
+                <a href="/#community" class="nav-item" title="Cộng đồng">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                        </path>
+                    </svg>
+                </a>
+            </nav>
+            
+            <!-- Back button -->
+            <a href="javascript:void(0)" class="btn-back" onclick="goBack()" title="Quay lại kho tài liệu">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            
+            <!-- Doc info -->
+            <div class="doc-info">
+                <h1 class="doc-title" title="<%= docName %>"><%= docName %></h1>
+                <div class="doc-meta">
+                    <span class="badge <%= badgeClass %>"><%= fileTypeName %></span>
+                    <% if (docSize) { %><span><%= docSize %></span><% } %>
+                    <% if (docUploader) { %><span>• <%= docUploader %></span><% } %>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <a href="<%= docPath %>" target="_blank" class="btn-action btn-secondary" title="Mở trong tab mới">
+                <i class="bi bi-box-arrow-up-right"></i>
+                <span>Tab mới</span>
+            </a>
+            <a href="<%= docPath %>" download="<%= docName %>" class="btn-action btn-primary" title="Tải xuống (D)">
+                <i class="bi bi-download"></i>
+                <span>Tải xuống</span>
+            </a>
+        </div>
+    </header>
+    
+    <!-- ==================== MAIN CANVAS ==================== -->
+    <main class="viewer-canvas">
+        <div class="paper-container">
+            
+            <% if (isPDF) { %>
+                <!-- ===== PDF VIEWER ===== -->
+                <!-- Document Frame Header -->
+                <div class="doc-frame-header">
+                    <div class="doc-frame-logo">
+                        <i class="bi bi-journal-richtext"></i>
+                    </div>
+                    <div class="doc-frame-title-wrapper">
+                        <div class="doc-frame-brand">
+                            <i class="bi bi-mortarboard-fill" style="color: #667eea;"></i>
+                            Học online tại Whalio Study
+                        </div>
+                        <h2 class="doc-frame-title" title="<%= docName %>"><%= docName %></h2>
+                    </div>
+                </div>
+                
+                <!-- Desktop: Native embed -->
+                <div class="desktop-viewer" style="width:100%; height:calc(100% - 80px);">
+                    <embed 
+                        src="<%= docPath %>#toolbar=1&navpanes=0&scrollbar=1" 
+                        type="application/pdf"
+                        class="viewer-embed"
+                        style="height: 100%;"
+                        title="<%= docName %>"
+                    >
+                </div>
+                
+                <!-- Mobile: Fallback -->
+                <div class="mobile-fallback fallback-view">
+                    <div class="fallback-icon-wrapper">
+                        <i class="bi bi-file-earmark-pdf-fill icon-pdf"></i>
+                    </div>
+                    <h2 class="fallback-title"><%= docName %></h2>
+                    <p class="fallback-subtitle">Tài liệu PDF</p>
+                    <p class="fallback-meta">
+                        <% if (docSize) { %><%= docSize %> • <% } %>
+                        Tải lên bởi <%= docUploader %>
+                    </p>
+                    <a href="<%= docPath %>" target="_blank" class="btn-open-doc">
+                        <i class="bi bi-eye-fill"></i>
+                        Mở tài liệu
+                    </a>
+                    <a href="<%= docPath %>" download="<%= docName %>" class="download-link">
+                        <i class="bi bi-download"></i>
+                        Hoặc tải xuống
+                    </a>
+                </div>
+                
+            <% } else if (isImage) { %>
+                <!-- ===== IMAGE VIEWER ===== -->
+                <!-- Document Frame Header -->
+                <div class="doc-frame-header">
+                    <div class="doc-frame-logo">
+                        <i class="bi bi-image"></i>
+                    </div>
+                    <div class="doc-frame-title-wrapper">
+                        <div class="doc-frame-brand">
+                            <i class="bi bi-mortarboard-fill" style="color: #667eea;"></i>
+                            Học online tại Whalio Study
+                        </div>
+                        <h2 class="doc-frame-title" title="<%= docName %>"><%= docName %></h2>
+                    </div>
+                </div>
+                
+                <div class="image-viewer" style="height: calc(100% - 80px);">
+                    <img src="<%= docPath %>" alt="<%= docName %>" loading="lazy">
+                </div>
+                
+            <% } else if (isOffice) { %>
+                <!-- ===== OFFICE VIEWER (Microsoft Online) ===== -->
+                <!-- Document Frame Header -->
+                <div class="doc-frame-header">
+                    <div class="doc-frame-logo">
+                        <i class="bi bi-journal-richtext"></i>
+                    </div>
+                    <div class="doc-frame-title-wrapper">
+                        <div class="doc-frame-brand">
+                            <i class="bi bi-mortarboard-fill" style="color: #667eea;"></i>
+                            Học online tại Whalio Study
+                        </div>
+                        <h2 class="doc-frame-title" title="<%= docName %>"><%= docName %></h2>
+                    </div>
+                </div>
+                
+                <!-- Desktop: MS Viewer iframe -->
+                <div class="desktop-viewer" style="width:100%; height:calc(100% - 80px);">
+                    <iframe 
+                        src="<%= msViewerUrl %>"
+                        class="viewer-embed"
+                        style="height: 100%;"
+                        title="<%= docName %>"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+                
+                <!-- Mobile: Fallback -->
+                <div class="mobile-fallback fallback-view">
+                    <div class="fallback-icon-wrapper">
+                        <i class="<%= fileIcon %> <%= iconClass %>"></i>
+                    </div>
+                    <h2 class="fallback-title"><%= docName %></h2>
+                    <p class="fallback-subtitle">Tài liệu <%= fileTypeName %></p>
+                    <p class="fallback-meta">
+                        <% if (docSize) { %><%= docSize %> • <% } %>
+                        Tải lên bởi <%= docUploader %>
+                    </p>
+                    <a href="<%= msViewerUrl %>" target="_blank" class="btn-open-doc">
+                        <i class="bi bi-eye-fill"></i>
+                        Mở bằng Office Viewer
+                    </a>
+                    <a href="<%= docPath %>" download="<%= docName %>" class="download-link">
+                        <i class="bi bi-download"></i>
+                        Hoặc tải xuống
+                    </a>
+                </div>
+                
+            <% } else { %>
+                <!-- ===== UNSUPPORTED FILE ===== -->
+                <div class="fallback-view">
+                    <div class="fallback-icon-wrapper">
+                        <i class="bi bi-file-earmark-arrow-down-fill icon-default"></i>
+                    </div>
+                    <h2 class="fallback-title">Không thể xem trước</h2>
+                    <p class="fallback-subtitle">
+                        Định dạng .<%= fileExt %> chưa được hỗ trợ xem trực tiếp trên trình duyệt.
+                    </p>
+                    <p class="fallback-meta">
+                        <% if (docSize) { %><%= docSize %> • <% } %>
+                        <%= docName %>
+                    </p>
+                    <a href="<%= docPath %>" download="<%= docName %>" class="btn-open-doc">
+                        <i class="bi bi-download"></i>
+                        Tải xuống ngay
+                    </a>
+                </div>
+            <% } %>
+            
+        </div>
+    </main>
+    
+    <!-- Keyboard Hints (Desktop only) -->
+    <div class="keyboard-hints">
+        <div class="kbd-hint">
+            <kbd>ESC</kbd>
+            <span>Quay lại</span>
+        </div>
+        <div class="kbd-hint">
+            <kbd>D</kbd>
+            <span>Tải xuống</span>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Go back function - improved reliability
+        function goBack() {
+            // Try to go back in history first
+            if (window.history.length > 1) {
+                window.history.back();
+                // Fallback after a short delay if history.back() doesn't work
+                setTimeout(() => {
+                    // If we're still on the same page, redirect to library
+                    window.location.href = '/#library';
+                }, 100);
+            } else {
+                // No history, go directly to library
+                window.location.href = '/#library';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ignore if typing in input
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            // ESC to go back
+            if (e.key === 'Escape') {
+                goBack();
+            }
+            // D to download
+            if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey) {
+                const downloadBtn = document.querySelector('.btn-primary[download]');
+                if (downloadBtn) downloadBtn.click();
+            }
+        });
+        
+        // Hide keyboard hints after 5 seconds
+        setTimeout(() => {
+            const hints = document.querySelector('.keyboard-hints');
+            if (hints) {
+                hints.style.transition = 'opacity 0.5s ease';
+                hints.style.opacity = '0';
+                setTimeout(() => hints.remove(), 500);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whalio - Dashboard</title>
+    <link rel="icon" href="img/logo.png">
+    <!-- PWA Meta Tags -->
+    <!-- Default to white for light mode - JavaScript will update if dark mode is saved -->
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description"
+        content="A comprehensive student dashboard for managing courses, exams, flashcards, and study time">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Apple Touch Icon (iOS Support) -->
+    <link rel="apple-touch-icon" href="img/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Whalio">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="community.css">
+    
+    <!-- Early theme detection to prevent flash of wrong theme -->
+    <!-- STRICT LOGIC: Only apply dark if explicitly saved, otherwise force light mode -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('whalio-theme');
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            
+            // STRICT: Only apply dark mode if explicitly set to 'dark'
+            // Otherwise, ensure light mode (ignore system prefers-color-scheme)
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#1a1b1e');
+            } else {
+                document.documentElement.classList.remove('dark-mode');
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#ffffff');
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <div class="nav-left">
+            <button class="menu-toggle" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <a href="#" class="nav-logo" onclick="showDashboard()">
+                <img src="./img/logo.png" alt="Logo Whalio">
+            </a>
+            <div class="nav-search">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" placeholder="Tìm kiếm">
+            </div>
+        </div>
+
+        <nav class="nav-center">
+            <a href="#" id="nav-home" class="nav-item active" data-tooltip="Trang chủ" onclick="showDashboard()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                    </path>
+                </svg>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Tính GPA">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                </svg>
+            </a>
+            <a href="#" id="nav-docs" class="nav-item" data-tooltip="Tài liệu"
+                onclick="PageManager.showLibraryPage(this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                    </path>
+                </svg>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Cộng đồng" onclick="PageManager.showCommunityPage(this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                    </path>
+                </svg>
+            </a>
+        </nav>
+        <div class="nav-right">
+
+            <div id="guest-actions" style="display: flex; align-items: center; gap: 12px;">
+                <!-- Theme Toggle Button for Guests -->
+                <button class="theme-toggle-btn" title="Chuyển đổi chế độ sáng/tối" aria-label="Toggle dark mode">
+                    <svg class="icon-sun" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg class="icon-moon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+                <button class="btn-login-nav" onclick="openLoginModal()">
+                    Đăng nhập
+                </button>
+            </div>
+
+            <div id="user-actions" style="display: none; align-items: center; gap: 20px;">
+
+                <button class="btn-quick-upload" onclick="openUploadDocModal()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Tải lên</span>
+                </button>
+                <input type="file" id="file-input" style="display: none;">
+
+                <div class="nav-divider"></div>
+
+                <!-- Theme Toggle Button -->
+                <button class="theme-toggle-btn" title="Chuyển đổi chế độ sáng/tối" aria-label="Toggle dark mode">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg class="icon-sun" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg class="icon-moon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+
+                <button class="nav-icon-btn" title="Thông báo" style="position: relative;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                        </path>
+                    </svg>
+                    <span class="noti-dot"></span>
+                </button>
+
+                <div class="user-menu-container">
+                    <div class="nav-avatar" onclick="toggleUserMenu()" style="cursor: pointer;">H</div>
+
+                    <div class="dropdown-menu" id="userDropdown">
+                        <div class="dropdown-info"
+                            style="padding: 8px 16px; border-bottom: 1px solid #eee; margin-bottom: 5px;">
+                            <span id="menuUserName"
+                                style="font-weight: bold; font-size: 14px; color: #374151;">User</span>
+                        </div>
+
+                        <a href="#" class="dropdown-item" onclick="showProfilePage()">Hồ sơ cá nhân</a>
+                        <a href="#" class="dropdown-item">Cài đặt</a>
+                        <a href="#" class="dropdown-item" onclick="ModalManager.open('dataSettings')">💾 Sao lưu & Khôi
+                            phục</a>
+
+                        <a href="#" onclick="handleLogout()" class="dropdown-item item-logout">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <aside class="sidebar-left">
+            <div class="user-mini-profile">
+                <div class="avatar">H</div>
+                <div class="user-name">Trịnh Quang<br>Huy</div>
+            </div>
+            <nav class="nav-menu">
+                <!-- Menu đầu tiên: Dashboard/Trang chủ -->
+                <a href="#" onclick="showDashboard()" class="active">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    Trang chủ
+                </a>
+
+                <!-- Menu Kho tài liệu -->
+                <a href="#" onclick="showDocumentsPage(this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                        </path>
+                    </svg>
+                    Kho tài liệu
+                </a>
+
+                <!-- Menu Tài liệu đã lưu -->
+                <a href="#" onclick="showSavedDocumentsPage(this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                    </svg>
+                    Tài liệu đã lưu
+                </a>
+                <a href="#" onclick="ExamCreator.switchToExamsTab()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                        </path>
+                    </svg>
+                    Thi online
+                </a>
+                <a href="#" onclick="showStudyTimePage(this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Studytime
+                </a>
+                <a href="#" onclick="PageManager.showTimetablePage(this)">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z" />
+                    </svg>
+                    Thời khóa biểu
+                </a>
+            </nav>
+            <div class="social-links">
+                <a href="#" class="social-link">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"
+                        alt="fb">
+                    Facebook Quang Bình
+                </a>
+                <a href="#" class="social-link">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"
+                        alt="yt">
+                    Chết vì Toán
+                </a>
+            </div>
+        </aside>
+
+        <main id="main-dashboard">
+            <section class="welcome-card">
+                <div class="welcome-info">
+                    <h1>Xin chào, Trịnh Quang Huy!</h1>
+                    <p>Hôm nay là Thứ Năm, ngày 15/01/2026</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item stat-streak">
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-num">0N</span>
+                    </div>
+
+                    <div class="stat-item stat-study">
+                        <span class="stat-label">Giờ học</span>
+                        <span class="stat-num">0H</span>
+                    </div>
+
+                    <div class="stat-item stat-relax">
+                        <span class="stat-label">Giải trí</span>
+                        <span class="stat-num">0H</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-box">
+                <div class="section-header">
+                    <div class="section-title">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                            <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path
+                                d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        </svg>
+                        TÀI LIỆU CÁC MÔN
+                    </div>
+                    <a href="#" class="view-all">Xem tất cả</a>
+                </div>
+                <div class="carousel-wrapper">
+                    <button class="btn-scroll btn-left" onclick="scrollDocs('left')">❮</button>
+
+                    <div class="teachers-scroll" id="docScrollContainer">
+                        <div class="teacher-card"
+                            onclick="DocumentManager.navigateFromSubjectCard('Pháp luật đại cương')"
+                            style="cursor: pointer;">
+                            <img src="./img/pldc-pic.png" class="teacher-img" alt="Pháp luật">
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">PHÁP LUẬT ĐẠI CƯƠNG</h3>
+                            </div>
+                        </div>
+                        <div class="teacher-card"
+                            onclick="DocumentManager.navigateFromSubjectCard('Tâm lý học Đại cương')"
+                            style="cursor: pointer;">
+                            <img src="./img/tlhdc-pic.png" class="teacher-img" alt="Tâm lý">
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">TÂM LÝ HỌC ĐẠI CƯƠNG</h3>
+                            </div>
+                        </div>
+                        <div class="teacher-card"
+                            onclick="DocumentManager.navigateFromSubjectCard('Cơ sở toán trong CNTT')"
+                            style="cursor: pointer;">
+                            <img src="./img/cst-pic.png" class="teacher-img" alt="Cơ sở toán">
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">CƠ SỞ TOÁN TRONG CNTT</h3>
+                            </div>
+                        </div>
+                        <div class="teacher-card" onclick="DocumentManager.navigateFromSubjectCard('Toán rời rạc')"
+                            style="cursor: pointer;">
+                            <img src="./img/trr-pic.png" class="teacher-img" alt="Toán rời rạc">
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">TOÁN RỜI RẠC</h3>
+                            </div>
+                        </div>
+                        <div class="teacher-card"
+                            onclick="DocumentManager.navigateFromSubjectCard('Triết học Mác Lenin')"
+                            style="cursor: pointer;">
+                            <img src="./img/triethoc-pic.png" class="teacher-img" alt="Triết học">
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">TRIẾT HỌC MÁC - LÊNIN</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-scroll btn-right" onclick="scrollDocs('right')">❯</button>
+                </div>
+
+            </section>
+
+            <section class="section-box">
+                <div class="section-header">
+                    <div class="section-title">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                            <path
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        ĐỀ THI
+                    </div>
+                </div>
+                <div class="courses-grid">
+                    <div class="course-card" onclick="DocumentManager.navigateFromSubjectCard('Pháp luật đại cương')"
+                        style="cursor: pointer;">
+                        <img src="./img/pldc-pic.png" class="course-thumb" alt="Course">
+                        <div class="course-content">
+                            <h3 class="course-title">PHÁP LUẬT ĐẠI CƯƠNG</h3>
+                            <div class="course-meta">
+                                <svg width="14" height="14" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                                Trường Đại học Sư phạm Thành phố Hồ Chí Minh
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-card" onclick="DocumentManager.navigateFromSubjectCard('Tâm lý học Đại cương')"
+                        style="cursor: pointer;">
+                        <img src="./img/tlhdc-pic.png" class="course-thumb" alt="Course">
+                        <div class="course-content">
+                            <h3 class="course-title">TÂM LÝ HỌC ĐẠI CƯƠNG</h3>
+                            <div class="course-meta">
+                                <svg width="14" height="14" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                                Trường Đại học Sư phạm Thành phố Hồ Chí Minh
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-card" onclick="DocumentManager.navigateFromSubjectCard('Toán rời rạc')"
+                        style="cursor: pointer;">
+                        <img src="./img/trr-pic.png" class="course-thumb" alt="Course">
+                        <div class="course-content">
+                            <h3 class="course-title">TOÁN RỜI RẠC</h3>
+                            <div class="course-meta">
+                                <svg width="14" height="14" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                                Trường Đại học Sư phạm Thành phố Hồ Chí Minh
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section-box">
+                <div class="section-header">
+                    <div class="section-title">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                            <path
+                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        BỘ THẺ FLASHCARD
+                    </div>
+                    <button class="btn-add-mini" onclick="FlashcardManager.openCreateModal()">+ Tạo bộ thẻ</button>
+                </div>
+
+                <div class="flashcard-widget-wrapper" style="position: relative;">
+                    <button class="btn-scroll-deck btn-left" onclick="FlashcardManager.scrollDecks('left')">❮</button>
+                    <div class="flashcard-carousel" id="flashcard-scroll-container">
+                        <!-- Flashcard decks will be rendered here by FlashcardManager -->
+                    </div>
+                    <button class="btn-scroll-deck btn-right" onclick="FlashcardManager.scrollDecks('right')">❯</button>
+                </div>
+            </section>
+        </main>
+
+        <section id="profile-section" style="display: none; width: 100%;">
+            <div class="profile-grid">
+                <div class="profile-sidebar-card">
+                    <div class="profile-header-s">
+                        <div class="large-avatar">H</div>
+                        <h2 id="p-fullname-1">Trịnh Quang Huy</h2>
+                        <p id="p-email-1">trinhquanghuy@gmail.com</p>
+                    </div>
+
+                    <div class="profile-menu">
+                        <a href="#" id="menu-info" class="p-menu-item active"
+                            onclick="ProfileManager.switchTab('info')">
+                            <span>🆔</span> Thông tin cá nhân
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
+                        </a>
+                        <a href="#" id="menu-my-docs" class="p-menu-item" onclick="ProfileManager.switchTab('my-docs')">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                                <path
+                                    d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                            </svg> Tài liệu của tôi
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
+                        </a>
+                        <a href="#" id="menu-saved" class="p-menu-item" onclick="ProfileManager.switchTab('saved')">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg> Tài liệu đã lưu
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
+                        </a>
+                        <a href="#" class="p-menu-item">
+                            <span>🎁</span> Kho vật phẩm
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="profile-content-card">
+                    <div id="tab-info" class="profile-tab-content">
+                        <div class="profile-top-header">
+                            <h3>Thông tin cá nhân</h3>
+                            <div class="profile-actions">
+                                <button class="btn-edit" onclick="openEditProfileModal()">Chỉnh sửa thông tin</button>
+                                <button class="btn-change-pass" onclick="openChangePassModal()">Thay đổi mật
+                                    khẩu</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-details-list">
+                            <div class="detail-row">
+                                <span class="d-label">Họ và tên</span>
+                                <span class="d-value" id="p-fullname-2">Trịnh Quang Huy</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Tài khoản</span>
+                                <span class="d-value" id="p-username">admin</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Email</span>
+                                <span class="d-value" id="p-email-2">trinhquanghuy@gmail.com</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Số điện thoại</span>
+                                <span class="d-value" id="p-phone">0393 xxx xxx</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Giới tính</span>
+                                <span class="d-value" id="p-gender">Nam</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Năm sinh</span>
+                                <span class="d-value" id="p-birth">2007</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Link Facebook</span>
+                                <a href="#" class="d-value link" id="p-facebook">facebook.com/huy</a>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Tỉnh thành</span>
+                                <span class="d-value" id="p-city">Hồ Chí Minh</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="d-label">Trường học</span>
+                                <span class="d-value" id="p-school">THPT Tây Thạnh</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-my-docs" class="profile-tab-content" style="display: none;">
+                        <div class="profile-top-header">
+                            <h3>Tài liệu tôi đã tải lên</h3>
+                            <button class="btn-edit" onclick="openUploadDocModal()">+ Tải mới</button>
+                        </div>
+                        <div id="profile-my-docs-list" class="documents-grid" style="grid-template-columns: 1fr 1fr;">
+                        </div>
+                    </div>
+
+                    <div id="tab-saved" class="profile-tab-content" style="display: none;">
+                        <div class="profile-top-header">
+                            <h3>Tài liệu đã lưu</h3>
+                        </div>
+                        <div id="profile-saved-list" class="documents-grid" style="grid-template-columns: 1fr 1fr;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thêm vào sau section profile-section -->
+        <section id="documents-section" style="display: none; width: 100%;">
+            <div class="documents-page">
+                <!-- Header của trang tài liệu - Mobile Optimized -->
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                                <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                            </svg>
+                            Kho Tài Liệu Chung
+                        </h1>
+                        <p class="page-subtitle">Tổng hợp tài liệu học tập từ các thành viên</p>
+                    </div>
+                    <!-- Desktop upload button - hidden on mobile -->
+                    <button onclick="openUploadDocModal()" class="btn-upload-header btn-upload-desktop">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        Tải tài liệu lên
+                    </button>
+                </div>
+
+                <!-- Mobile Horizontal Scrolling Filter Chips -->
+                <div class="mobile-filter-chips">
+                    <!-- Search chip first -->
+                    <div class="filter-chip-search">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="docs-search-mobile" placeholder="Tìm kiếm..."
+                            oninput="searchDocuments(this.value)">
+                    </div>
+                    
+                    <!-- Filter chips -->
+                    <div class="filter-chips-scroll">
+                        <button class="filter-chip active" data-filter="all" onclick="filterByType('')">
+                            Tất cả
+                        </button>
+                        <button class="filter-chip" data-filter="pdf" onclick="filterByType('pdf')">
+                            <span class="chip-icon">📄</span> PDF
+                        </button>
+                        <button class="filter-chip" data-filter="word" onclick="filterByType('word')">
+                            <span class="chip-icon">📝</span> Word
+                        </button>
+                        <button class="filter-chip" data-filter="excel" onclick="filterByType('excel')">
+                            <span class="chip-icon">📊</span> Excel
+                        </button>
+                        <button class="filter-chip" data-filter="ppt" onclick="filterByType('ppt')">
+                            <span class="chip-icon">📽️</span> PPT
+                        </button>
+                        <button class="filter-chip" data-filter="image" onclick="filterByType('image')">
+                            <span class="chip-icon">🖼️</span> Ảnh
+                        </button>
+                        
+                        <!-- Refresh chip -->
+                        <button class="filter-chip chip-action" onclick="loadDocuments()">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Mobile Course Filter - Separate row below chips -->
+                <div class="mobile-course-filter-row">
+                    <div class="filter-chip-dropdown mobile-course-dropdown-wrapper">
+                        <button class="filter-chip has-dropdown mobile-course-btn" id="mobileCourseChip" 
+                            onclick="DocumentManager.toggleCourseDropdown(event)">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span class="chip-text">Môn học</span>
+                            <svg class="dropdown-arrow" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <!-- Mobile Course Dropdown Menu -->
+                        <div class="mobile-course-dropdown-menu course-dropdown-menu">
+                            <div class="course-dropdown-search">
+                                <input type="text" class="course-search-input" placeholder="Tìm kiếm môn học..."
+                                    oninput="DocumentManager.searchCourseDropdown(this.value, event)" />
+                            </div>
+                            <div class="course-dropdown-items">
+                                <!-- Items will be rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Bộ lọc và tìm kiếm - hidden on mobile -->
+                <div class="docs-filter docs-filter-desktop">
+                    <div class="search-box">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="docs-search" placeholder="Tìm kiếm tài liệu..."
+                            oninput="searchDocuments(this.value)">
+                    </div>
+
+                    <div class="filter-options">
+                        <select id="doc-type-filter" onchange="filterByType(this.value)">
+                            <option value="">Tất cả loại file</option>
+                            <option value="pdf">PDF</option>
+                            <option value="word">Word</option>
+                            <option value="excel">Excel</option>
+                            <option value="ppt">PowerPoint</option>
+                            <option value="image">Hình ảnh</option>
+                            <option value="other">Khác</option>
+                        </select>
+
+                        <button class="btn-refresh" onclick="loadDocuments()">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                                </path>
+                            </svg>
+                            Làm mới
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Course Filter for Documents - Desktop only -->
+                <div class="course-filters-section course-filters-desktop">
+                    <span class="filter-label">Lọc theo môn:</span>
+
+                    <!-- Searchable Dropdown -->
+                    <div class="course-dropdown-container">
+                        <button class="course-dropdown-btn" id="courseDropdownBtn"
+                            onclick="DocumentManager.toggleCourseDropdown(event)">
+                            <span class="dropdown-btn-text">Tất cả môn học</span>
+                            <span class="dropdown-btn-arrow">▼</span>
+                        </button>
+
+                        <div class="course-dropdown-menu" id="courseDropdownMenu">
+                            <div class="course-dropdown-search">
+                                <input type="text" class="course-search-input" placeholder="Tìm kiếm môn học..."
+                                    oninput="DocumentManager.searchCourseDropdown(this.value, event)" />
+                            </div>
+                            <div class="course-dropdown-items">
+                                <!-- Items will be rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats summary - Compact on mobile -->
+                <div class="docs-stats">
+                    <div class="stat-card">
+                        <span class="stat-number" id="total-docs">0</span>
+                        <span class="stat-label">Tài liệu</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="saved-docs">0</span>
+                        <span class="stat-label">Đã lưu</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="recent-docs">0</span>
+                        <span class="stat-label">Mới 7 ngày</span>
+                    </div>
+                </div>
+
+                <!-- Container cho danh sách tài liệu -->
+                <div id="documents-list-container" class="documents-grid">
+                    <!-- Tài liệu sẽ được render ở đây -->
+                </div>
+
+                <!-- Pagination cho documents section -->
+                <div id="pagination-container" class="pagination-container"></div>
+
+                <!-- Floating Action Button (FAB) - Mobile Only -->
+                <button class="fab-upload" onclick="openUploadDocModal()" title="Tải tài liệu lên">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <section id="exams-section" style="display: none; width: 100%;">
+            <div class="documents-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>📝 Thư Viện Đề Thi</h1>
+                        <p>Luyện tập với ngân hàng câu hỏi trắc nghiệm phong phú</p>
+                    </div>
+                    <button class="btn-upload-header" onclick="ExamCreator.open()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        Tạo đề thi mới
+                    </button>
+                </div>
+
+                <div class="docs-filter">
+                    <div class="search-box">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="exam-search" placeholder="Tìm kiếm đề thi..."
+                            oninput="ExamManager.searchExams(this.value)">
+                    </div>
+
+                    <div class="filter-options">
+                        <select id="exam-filter" onchange="ExamManager.filterBySubject(this.value)">
+                            <option value="">Tất cả môn học</option>
+                            <option value="Pháp luật">Pháp luật đại cương</option>
+                            <option value="Triết học">Triết học Mác - Lênin</option>
+                            <option value="Toán">Toán cao cấp / Rời rạc</option>
+                            <option value="Tin học">Tin học đại cương</option>
+                            <option value="Tâm lý">Tâm lý học</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="exams-list-container" class="exams-grid">
+                </div>
+            </div>
+        </section>
+
+        <section id="library-section" style="display: none;">
+            <div class="doc-page-container">
+
+                <div class="doc-page-header">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="doc-page-title">THƯ VIỆN TÀI LIỆU SỐ</h2>
+                        <button onclick="openUploadDocModal()" class="btn-upload-header">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            Tải tài liệu lên
+                        </button>
+                    </div>
+
+                    <!-- Search Instructions -->
+                    <div class="search-instructions">
+                        <div class="instructions-icon">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="instructions-text">
+                            <strong>Hướng dẫn tìm kiếm:</strong> Dùng các tag môn học bên dưới để lọc tài liệu theo môn,
+                            hoặc gõ tên tài liệu vào ô tìm kiếm để tìm nhanh
+                        </div>
+                    </div>
+
+                    <!-- Course Filter Tags -->
+                    <div class="doc-course-filters">
+                        <span class="filter-label">Lọc theo môn:</span>
+
+                        <!-- Searchable Dropdown for Library -->
+                        <div class="course-dropdown-container">
+                            <button class="course-dropdown-btn" onclick="DocumentManager.toggleCourseDropdown(event)">
+                                <span class="dropdown-btn-text">Tất cả môn học</span>
+                                <span class="dropdown-btn-arrow">▼</span>
+                            </button>
+
+                            <div class="course-dropdown-menu">
+                                <div class="course-dropdown-search">
+                                    <input type="text" class="course-search-input" placeholder="🔍 Tìm kiếm môn học..."
+                                        oninput="DocumentManager.searchCourseDropdown(this.value, event)" />
+                                </div>
+                                <div class="course-dropdown-items">
+                                    <!-- Items will be rendered by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-level-tags">
+                        <button class="level-tag active">Tất cả</button>
+                        <button class="level-tag">Đại học</button>
+                        <button class="level-tag">Lớp 12</button>
+                        <button class="level-tag">Lớp 11</button>
+                        <button class="level-tag">Ôn thi ĐGNL</button>
+                    </div>
+
+                    <div class="doc-toolbar">
+                        <div class="doc-type-filters">
+                            <button class="type-filter-btn active" onclick="DocumentManager.filterLibrary('all')">Tất
+                                cả</button>
+                            <button class="type-filter-btn" onclick="DocumentManager.filterLibrary('pdf')">PDF</button>
+                            <button class="type-filter-btn"
+                                onclick="DocumentManager.filterLibrary('word')">Word</button>
+                            <button class="type-filter-btn"
+                                onclick="DocumentManager.filterLibrary('ppt')">Slide</button>
+                        </div>
+
+                        <div class="doc-search-big">
+                            <input type="text" placeholder="Tìm kiếm tài liệu..."
+                                oninput="DocumentManager.searchLibrary(this.value)">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="library-grid-container" class="doc-library-grid">
+                </div>
+
+                <div id="library-pagination" class="pagination-container"></div>
+
+            </div>
+        </section>
+
+        <!-- COMMUNITY SECTION -->
+        <section id="community-section" style="display: none; width: 100%;">
+            <div class="community-container">
+                <div class="community-header">
+                    <h1>🌍 Cộng Đồng</h1>
+                    <div class="community-tabs">
+                        <button class="tab-btn active" data-tab="feed">Bảng Tin</button>
+                        <button class="tab-btn" data-tab="saved">Đã Lưu</button>
+                    </div>
+                    <button class="btn-create-post">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Đăng Bài
+                    </button>
+                </div>
+
+                <div class="community-main">
+                    <div id="community-feed" class="community-feed">
+                        <!-- Posts will be rendered here -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TIMETABLE SECTION -->
+        <section id="timetable-section" class="timetable-section" style="display: none;">
+            <div class="timetable-container">
+                <div class="timetable-header">
+                    <!-- Left: Title -->
+                    <h1 class="timetable-title">📅 Thời Khóa Biểu</h1>
+
+                    <!-- Center: Week Navigator -->
+                    <div id="week-navigator" class="week-navigator">
+                        <button onclick="Timetable.prevWeek()" class="week-nav-btn" aria-label="Tuần trước">◀</button>
+                        <span id="current-week-display" class="week-display">Đang tải...</span>
+                        <button onclick="Timetable.nextWeek()" class="week-nav-btn" aria-label="Tuần sau">▶</button>
+                    </div>
+
+                    <!-- Right: Action Buttons -->
+                    <div class="timetable-actions">
+                        <button id="btn-delete-all" class="btn-timetable-action btn-timetable-danger" onclick="Timetable.deleteAllClasses()">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span class="btn-text">Xóa tất cả</span>
+                        </button>
+
+                        <button class="btn-timetable-action btn-timetable-import" onclick="Timetable.openImportModal()">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span class="btn-text">Nhập File</span>
+                        </button>
+
+                        <button class="btn-timetable-action btn-add-class" onclick="Timetable.openCreateModal()">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span class="btn-text">Thêm lớp học</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="timetable-wrapper">
+                    <table class="timetable-table">
+                        <thead>
+                            <tr>
+                                <th class="session-col">Buổi</th>
+                                <th data-day="2">THỨ 2<div class="header-date" id="date-2">--/--</div></th>
+                                <th data-day="3">THỨ 3<div class="header-date" id="date-3">--/--</div></th>
+                                <th data-day="4">THỨ 4<div class="header-date" id="date-4">--/--</div></th>
+                                <th data-day="5">THỨ 5<div class="header-date" id="date-5">--/--</div></th>
+                                <th data-day="6">THỨ 6<div class="header-date" id="date-6">--/--</div></th>
+                                <th data-day="7">THỨ 7<div class="header-date" id="date-7">--/--</div></th>
+                                <th data-day="CN">CN<div class="header-date" id="date-CN">--/--</div></th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetable-body">
+                            <!-- Rows will be generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+        </section>
+
+
+
+        <aside class="sidebar-right">
+
+            <!-- 🔥 MỚI: Smart Reminders Widget -->
+            <div class="widget-box smart-reminders-widget">
+                <div class="widget-header">
+                    <h3>
+                        <span style="margin-right: 4px;">📝</span>
+                        Nhắc Nhở
+                    </h3>
+                    <span id="reminders-count" class="reminders-badge" style="display: none;">0</span>
+                </div>
+                <div id="reminders-list" class="reminders-list">
+                    <p style="text-align: center; color: #9ca3af; font-size: 12px; padding: 16px;">
+                        Chưa có ghi chú nào
+                    </p>
+                </div>
+            </div>
+
+            <div class="widget-box upcoming-event">
+                <div class="widget-header">
+                    <h3>
+                        <img src="./img/calendar.png" alt="Calendar Icon"
+                            style="width:14px; height:14px; display: inline-block; vertical-align: middle; margin-right: 4px;">
+                        Sự kiện sắp tới
+                    </h3>
+                    <button type="button"
+                        onclick="event.stopPropagation(); if(window.EventManager) window.EventManager.openModal();"
+                        class="btn-add-event" title="Thêm sự kiện">+</button>
+                </div>
+                <div class="event-list">
+                    <!-- Events will be rendered here by EventManager -->
+                </div>
+            </div>
+
+            <!-- Analytics Widget -->
+            <div class="widget-box analytics-box">
+                <div class="widget-header">
+                    <h3>📊 Thống Kê Học Tập</h3>
+                </div>
+                <div class="chart-container" style="margin-bottom: 20px;">
+                    <p class="chart-title">Giờ học tuần này</p>
+                    <canvas id="activityChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <p class="chart-title">Năng lực môn học</p>
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="widget-box recent-activity">
+                <div class="widget-header">
+                    <h3>
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"
+                            style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Hoạt động mới
+                    </h3>
+                    <span class="badge-count">3</span>
+                </div>
+                <ul class="activity-list">
+                    <li>
+                        <div class="avatar-small">H</div>
+                        <div class="activity-info">
+                            <p><strong>Quang Huy</strong> vừa tải lên</p>
+                            <a href="#" class="file-link">De-thi-giua-ky-Toan.pdf</a>
+                            <span class="time-ago">5 phút trước</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="avatar-small bg-green">B</div>
+                        <div class="activity-info">
+                            <p><strong>Bình Gold</strong> đã bình luận</p>
+                            <a href="#" class="file-link">Trong "Giải tích 1"</a>
+                            <span class="time-ago">1 giờ trước</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="avatar-small bg-purple">T</div>
+                        <div class="activity-info">
+                            <p><strong>Thảo Nhi</strong> vừa tải lên</p>
+                            <a href="#" class="file-link">Slide-Tam-ly-hoc.pptx</a>
+                            <span class="time-ago">2 giờ trước</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="widget-box group-storage">
+                <div class="widget-header">
+                    <h3>
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"
+                            style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                            <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                        Kho Tài Liệu Chung
+                    </h3>
+                </div>
+
+                <div class="storage-status">
+                    <div class="storage-info">
+                        <span>Đã dùng</span>
+                        <span class="storage-number" id="storage-usage">0 MB / 10 GB</span>
+                    </div>
+
+                    <div class="progress-track" style="display: flex; overflow: hidden;">
+                        <div id="storage-bar-file" class="progress-bar-segment bar-file" style="width: 0%"></div>
+
+                        <div id="storage-bar-image" class="progress-bar-segment bar-image" style="width: 0%"></div>
+                    </div>
+
+                    <div class="storage-detail" style="display: flex; justify-content: space-between; margin-top: 8px;">
+                        <span id="storage-file-size" style="color: #4b5563; font-weight: 500;">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                            </svg> Files: 0 MB
+                        </span>
+                        <span id="storage-image-size" style="color: #4b5563; font-weight: 500;">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg> Ảnh: 0 MB
+                        </span>
+                    </div>
+                </div>
+
+                <button class="btn-upload-large" onclick="openUploadDocModal()">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                        </path>
+                    </svg>
+                    Tải tài liệu mới
+                </button>
+            </div>
+
+
+        </aside>
+
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+
+                <div class="footer-col">
+                    <div class="footer-brand">
+                        <span class="brand-logo">M</span>
+                        <span class="brand-name">Whalio Study</span>
+                    </div>
+                    <p class="footer-motto">
+                        "Học không chơi đánh rơi tuổi trẻ,<br>
+                        Chơi không học bán rẻ tương lai."
+                    </p>
+                    <div class="dev-credit">
+                        Phát triển bởi <strong>Quang Bình</strong>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Lối tắt</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">
+                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                    style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                    <path
+                                        d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                </svg>
+                                Kho tài liệu chung</a></li>
+                        <li><a href="#">
+                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                    style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                    <path
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                Lịch thi / Deadline</a></li>
+                        <li><a href="#">📝 Thảo luận nhóm</a></li>
+                        <li><a href="#">
+                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                    style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                    <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                Upload nhanh</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Công cụ hỗ trợ</h4>
+                    <ul class="footer-links">
+                        <li>
+                            <a href="https://hcmue.edu.vn" target="_blank">
+                                🏫 Portal HCMUE
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://chatgpt.com" target="_blank">
+                                🤖 ChatGPT
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.desmos.com" target="_blank">
+                                📈 Vẽ đồ thị (Desmos)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.wolframalpha.com" target="_blank">
+                                🧮 WolframAlpha
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Cần giúp đỡ?</h4>
+                    <p style="opacity: 0.8; margin-bottom: 12px; font-size: 13px;">
+                        Web lỗi hay không tải được file? Nhắn ngay cho Admin nhé.
+                    </p>
+                    <a href="#" class="btn-contact-admin">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path
+                                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                            </path>
+                        </svg>
+                        Nhắn tin cho Bình
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="copyright">
+                © 2026 Lưu hành nội bộ nhóm • Chúc anh em qua môn A+
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeLoginModal()">✕</button>
+
+            <div class="modal-header">
+                <h2>Chào mừng trở lại!</h2>
+                <p>Đăng nhập để truy cập kho tài liệu nhóm</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên đăng nhập</label>
+                    <input type="text" class="auth-input" placeholder="Ví dụ: admin" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="passwordInput" class="auth-input" placeholder="Nhập mật khẩu"
+                            required>
+                        <span class="toggle-pass" onclick="togglePassword(this)" title="Hiện/Ẩn mật khẩu">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                </path>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                        <input type="checkbox" checked> Ghi nhớ tôi
+                    </label>
+                    <a href="#" class="forgot-link" onclick="openForgotPasswordModal()">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit-login">Đăng nhập</button>
+            </form>
+
+            <div class="modal-footer">
+                Chưa có tài khoản? <a href="#" onclick="switchToRegister()">Đăng ký</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeRegisterModal()">✕</button>
+
+            <div class="modal-header">
+                <h2>Tạo tài khoản mới 🚀</h2>
+                <p>Tham gia cộng đồng Whalio ngay hôm nay</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">Họ và tên</label>
+                    <input type="text" id="regFullname" class="auth-input" placeholder="Ví dụ: Nguyễn Văn A" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="regEmail" class="auth-input" placeholder="Để lấy lại mật khẩu khi quên"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tên đăng nhập</label>
+                    <input type="text" id="regUsername" class="auth-input" placeholder="Viết liền không dấu" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPassword" class="auth-input" placeholder="Nhập mật khẩu" required>
+                        <span class="toggle-pass" onclick="togglePassword(this)" title="Hiện/Ẩn mật khẩu">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                </path>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nhập lại mật khẩu</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regConfirmPassword" class="auth-input"
+                            placeholder="Nhập lại mật khẩu" required>
+                        <span class="toggle-pass" onclick="togglePassword(this)" title="Hiện/Ẩn mật khẩu">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                </path>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit-login">Đăng ký ngay</button>
+            </form>
+
+            <div class="modal-footer">
+                Đã có tài khoản? <a href="#" onclick="switchToLogin()">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="customAlert" style="z-index: 3000;">
+        <div class="modal-box" style="max-width: 320px; text-align: center; padding: 24px;">
+            <div id="alertIcon" style="font-size: 48px; margin-bottom: 12px;">✅</div>
+
+            <h3 id="alertTitle" style="font-size: 18px; margin-bottom: 8px; color: #1f2937;">Thông báo</h3>
+            <p id="alertMessage" style="color: #6b7280; font-size: 14px; margin-bottom: 24px; line-height: 1.5;">
+                Nội dung thông báo ở đây
+            </p>
+
+            <button onclick="closeCustomAlert()" class="btn-primary-block" style="padding: 10px; border-radius: 8px;">
+                Đóng
+            </button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="logoutModal" style="z-index: 5000;">
+        <div class="modal-box" style="max-width: 380px; text-align: center; padding: 30px 25px;">
+
+            <div style="font-size: 50px; margin-bottom: 15px;">🥺</div>
+
+            <h3 style="font-size: 20px; color: #1f2937; margin-bottom: 10px;">Bạn muốn rời đi sao?</h3>
+
+            <p style="color: #6b7280; font-size: 15px; margin-bottom: 25px; line-height: 1.6;">
+                Nếu đăng xuất, bạn sẽ không thể tải tài liệu hay bình luận được nữa đâu.
+            </p>
+
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button onclick="closeLogoutModal()"
+                    style="padding: 10px 20px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #374151; font-weight: 500; cursor: pointer; flex: 1;">
+                    Ở lại
+                </button>
+
+                <button onclick="confirmLogoutAction()"
+                    style="padding: 10px 20px; border-radius: 8px; background: #ef4444; color: white; border: none; font-weight: 600; cursor: pointer; flex: 1; box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);">
+                    Đăng xuất
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-box" style="max-width: 600px;"> <button class="btn-close-modal"
+                onclick="closeEditProfileModal()">✕</button>
+            <div class="modal-header">
+                <h2>Cập nhật hồ sơ ✏️</h2>
+            </div>
+
+            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+                <div id="preview-avatar"
+                    style="width: 80px; height: 80px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; border: 2px solid var(--primary-color);">
+                    <span id="preview-text" style="font-size: 30px; font-weight: bold; color: #6b7280;">H</span>
+                    <img id="preview-img" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                </div>
+                <input type="file" id="avatar-input" accept="image/*" style="display: none;"
+                    onchange="handleAvatarPreview()">
+                <button type="button" onclick="document.getElementById('avatar-input').click()"
+                    style="font-size: 13px; color: var(--primary-color); background: none; border: 1px dashed var(--primary-color); padding: 6px 12px; border-radius: 6px; cursor: pointer;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                        style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                        <path
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Đổi ảnh đại diện
+                </button>
+            </div>
+
+            <form onsubmit="handleUpdateProfile(event)">
+                <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Tên đăng nhập (Không đổi được)</label>
+                        <input type="text" id="edit-username" class="auth-input" disabled
+                            style="background: #f3f4f6; color: #9ca3af;">
+                    </div>
+                    <div class="form-group" style="flex: 1.5;">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" id="edit-fullname" class="auth-input" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="edit-email" class="auth-input">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" id="edit-phone" class="auth-input">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Giới tính</label>
+                        <select id="edit-gender" class="auth-input">
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Năm sinh</label>
+                        <input type="number" id="edit-birth" class="auth-input">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Trường học</label>
+                        <input type="text" id="edit-school" class="auth-input">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Tỉnh / Thành phố</label>
+                        <input type="text" id="edit-city" class="auth-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Link Facebook</label>
+                    <input type="text" id="edit-facebook" class="auth-input" placeholder="https://facebook.com/...">
+                </div>
+
+                <button type="submit" class="btn-submit-login">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="changePassModal">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeChangePassModal()">✕</button>
+            <div class="modal-header">
+                <h2>Đổi mật khẩu 🔐</h2>
+            </div>
+            <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu hiện tại</label>
+                    <input type="password" id="old-pass" class="auth-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu mới</label>
+                    <input type="password" id="new-pass" class="auth-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nhập lại mật khẩu mới</label>
+                    <input type="password" id="confirm-new-pass" class="auth-input" required>
+                </div>
+                <button type="submit" class="btn-submit-login">Xác nhận đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="forgotPassModal">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeForgotPasswordModal()">✕</button>
+            <div class="modal-header">
+                <h2>Khôi phục tài khoản 🆘</h2>
+                <p>Nhập thông tin để xác minh danh tính</p>
+            </div>
+            <form onsubmit="handleResetPassword(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên đăng nhập</label>
+                    <input type="text" id="fp-username" class="auth-input" placeholder="Ví dụ: admin" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email đăng ký</label>
+                    <input type="email" id="fp-email" class="auth-input" placeholder="Email của tài khoản" required>
+                </div>
+
+                <div style="border-top: 1px dashed #e5e7eb; margin: 15px 0;"></div>
+
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu mới</label>
+                    <input type="password" id="fp-newpass" class="auth-input" placeholder="Đặt mật khẩu mới" required>
+                </div>
+
+                <button type="submit" class="btn-submit-login">Đặt lại mật khẩu</button>
+            </form>
+            <div class="modal-footer">
+                Nhớ ra rồi? <a href="#" onclick="switchToLoginFromForgot()">Đăng nhập lại</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="uploadDocModal">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeUploadDocModal()">✕</button>
+            <div class="modal-header">
+                <h2>
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"
+                        style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                    </svg>
+                    Tải lên tài liệu
+                </h2>
+            </div>
+            <form id="uploadForm" onsubmit="DocumentManager.handleUploadSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên tài liệu</label>
+                    <input type="text" id="docName" name="name" class="auth-input"
+                        placeholder="VD: Giải tích 1 - Chương 2" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chọn file</label>
+                    <input type="file" id="docFile" name="file" class="auth-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Loại file</label>
+                    <select id="docType" name="type" class="auth-input">
+                        <option value="pdf">PDF</option>
+                        <option value="word">Word</option>
+                        <option value="ppt">PowerPoint</option>
+                        <option value="excel">Excel</option>
+                        <option value="image">Ảnh</option>
+                        <option value="other">Khác</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chế độ hiển thị</label>
+                    <select id="docVisibility" name="visibility" class="auth-input">
+                        <option value="public">🌐 Công khai (Mọi người đều thấy)</option>
+                        <option value="private">🔒 Riêng tư (Chỉ mình tôi)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chọn môn học</label>
+                    <select id="docCourse" name="course" class="auth-input">
+                        <option value="">-- Chọn môn --</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit-login">Tải lên ngay</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Document Modal -->
+    <div class="modal-overlay" id="editDocModal">
+        <div class="modal-box">
+            <form onsubmit="DocumentManager.handleEditDocument(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên tài liệu</label>
+                    <input type="text" id="editDocName" class="auth-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chế độ hiển thị</label>
+                    <select id="editDocVisibility" class="auth-input">
+                        <option value="public">🌐 Công khai</option>
+                        <option value="private">🔒 Riêng tư</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chọn môn học</label>
+                    <select id="editDocCourse" class="auth-input">
+                        <option value="">-- Chọn môn --</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit-login">Cập nhật</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="study-focus-overlay" class="focus-overlay" style="display: none;">
+        <button class="btn-exit-focus" onclick="StudyTimer.exit()">✕</button>
+
+        <div class="flip-clock-container">
+            <div class="flip-clock">
+                <div class="flip-unit">
+                    <div class="flip-card" id="f-hours" data-next="00">
+                        <div class="top">00</div>
+                        <div class="bottom">00</div>
+                    </div>
+                    <div class="unit-label">HOURS</div>
+                </div>
+                <div class="flip-separator">:</div>
+                <div class="flip-clock">
+                    <div class="flip-unit">
+                        <div class="flip-card" id="f-minutes" data-next="25">
+                            <div class="top">25</div>
+                            <div class="bottom">25</div>
+                        </div>
+                        <div class="unit-label">MINUTES</div>
+                    </div>
+                    <div class="flip-separator">:</div>
+                    <div class="flip-unit">
+                        <div class="flip-card" id="f-seconds" data-next="00">
+                            <div class="top">00</div>
+                            <div class="bottom">00</div>
+                        </div>
+                        <div class="unit-label">SECONDS</div>
+                    </div>
+                </div>
+
+                <div class="focus-controls">
+                    <button class="f-btn-main" id="f-btn-toggle" onclick="StudyTimer.toggle()">BẮT ĐẦU</button>
+                    <button class="f-btn-small" onclick="StudyTimer.reset()">↺</button>
+                    <button class="f-btn-small" onclick="StudyTimer.openSettings()">⚙️</button>
+                </div>
+
+                <div class="focus-presets">
+                    <button onclick="StudyTimer.addTime(25)">25p</button>
+                    <button onclick="StudyTimer.addTime(45)">45p</button>
+                    <button onclick="StudyTimer.addTime(60)">60p</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="timePickerModal">
+            <div class="modal-box" style="max-width: 380px;">
+                <button class="btn-close-modal" onclick="closeTimePickerModal()">✕</button>
+                <div class="modal-header">
+                    <h2>⏱️ Chọn Thời Gian Tập Trung</h2>
+                    <p>Đặt thời gian học tập hiệu quả của bạn</p>
+                </div>
+                <div class="time-picker-body">
+                    <div class="time-display">
+                        <span id="time-value">25</span>
+                        <span class="time-unit">phút</span>
+                    </div>
+                    <input type="range" id="time-slider" class="time-slider" min="5" max="120" value="25" step="5"
+                        oninput="updateTimeDisplay(this.value)">
+                    <div class="quick-presets">
+                        <button class="preset-btn" onclick="setTimeFromModal(15)">15p</button>
+                        <button class="preset-btn active" onclick="setTimeFromModal(25)">25p</button>
+                        <button class="preset-btn" onclick="setTimeFromModal(45)">45p</button>
+                        <button class="preset-btn" onclick="setTimeFromModal(60)">60p</button>
+                        <button class="preset-btn" onclick="setTimeFromModal(90)">90p</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button onclick="closeTimePickerModal()" class="btn-cancel-modal">Hủy</button>
+                    <button onclick="applyCustomTime()" class="btn-submit-login">✓ Xác nhận</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-overlay" id="examModeModal">
+        <div class="modal-box" style="max-width: 500px; text-align: center;">
+            <button class="btn-close-modal" onclick="ExamRunner.closeModeModal()">✕</button>
+            <div class="modal-header">
+                <h2>🎯 Chọn Chế Độ Thi</h2>
+                <p>Bạn muốn luyện tập hay thi thử?</p>
+            </div>
+
+            <div class="exam-modes-grid"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px;">
+                <div class="mode-card" onclick="ExamRunner.startExam('practice')"
+                    style="cursor: pointer; border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px; transition: all 0.2s;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏋️‍♂️</div>
+                    <h3 style="color: var(--primary-color); margin-bottom: 5px;">Luyện Tập</h3>
+                    <p style="font-size: 13px; color: #6b7280;">Biết ngay đáp án đúng sai. Xem giải thích chi tiết sau
+                        mỗi câu.</p>
+                </div>
+
+                <div class="mode-card" onclick="ExamRunner.startExam('real')"
+                    style="cursor: pointer; border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px; transition: all 0.2s;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">⏱️</div>
+                    <h3 style="color: #ef4444; margin-bottom: 5px;">Thi Thật</h3>
+                    <p style="font-size: 13px; color: #6b7280;">Áp lực thời gian. Phải làm hết mới được nộp. Có điểm số
+                        cuối cùng.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <template id="exam-interface-template">
+        <div class="exam-container">
+            <div class="exam-main-content">
+                <div class="exam-sticky-header">
+                    <div class="exam-info-left">
+                        <button class="btn-back-exam" onclick="ExamRunner.exitExam()">← Thoát</button>
+                        <span class="exam-timer" id="exam-timer">00:00</span>
+                    </div>
+
+                    <div class="exam-middle-bar">
+                        <div class="progress-track-main">
+                            <div id="main-progress-bar" class="progress-fill-main" style="width: 0%"></div>
+                        </div>
+                        <span id="progress-percent-text">0%</span>
+                    </div>
+
+                    <div class="exam-progress-text">
+                        Đã làm: <b id="progress-text">0/0</b>
+                    </div>
+                </div>
+
+                <div id="questions-container" class="questions-list"></div>
+                <div class="exam-footer-action">
+                    <button class="btn-submit-exam big" onclick="ExamRunner.submitExam()">NỘP BÀI THI</button>
+                </div>
+            </div>
+
+            <div class="exam-sidebar-right">
+                <div class="map-box">
+                    <div class="map-header">
+                        <h3>Danh sách câu hỏi</h3>
+                        <span class="map-guide">
+                            <span class="dot done"></span> Đã làm
+                            <span class="dot pending"></span> Chưa làm
+                        </span>
+                    </div>
+                    <div id="question-map-grid" class="question-map-grid"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <div class="modal-overlay" id="examResultModal">
+        <div class="modal-box" style="max-width: 450px; text-align: center;">
+            <div class="result-icon" style="font-size: 60px; margin-bottom: 10px;">🏆</div>
+            <h2 style="color: var(--primary-color); margin-bottom: 5px;">Kết Quả Bài Thi</h2>
+            <p id="result-message" style="color: #6b7280; margin-bottom: 20px;">Chúc mừng bạn đã hoàn thành!</p>
+
+            <div class="result-score-box"
+                style="background: #f3f4f6; padding: 20px; border-radius: 16px; margin-bottom: 24px;">
+                <div style="font-size: 14px; color: #6b7280;">Điểm số của bạn</div>
+                <div id="result-score" style="font-size: 48px; font-weight: 800; color: var(--primary-color);">0/10
+                </div>
+                <div id="result-percent" style="font-size: 14px; font-weight: 600; color: #10b981;">0%</div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button onclick="ExamRunner.reviewExam()" class="btn-secondary-block"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: white; font-weight: 600;">
+                    🔍 Xem lại bài
+                </button>
+                <button onclick="ExamRunner.retryExam()" class="btn-primary-block" style="flex: 1; margin: 0;">
+                    🔄 Thi lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="exitConfirmModal" style="z-index: 1100;">
+        <div class="modal-box" style="max-width: 380px; text-align: center; padding: 30px;">
+            <div style="font-size: 48px; margin-bottom: 15px;">⚠️</div>
+            <h3 style="color: #1f2937; margin-bottom: 10px; font-size: 20px; font-weight: 700;">Bạn muốn thoát bài thi?
+            </h3>
+            <p style="color: #6b7280; margin-bottom: 24px; font-size: 15px; line-height: 1.5;">
+                Nếu thoát bây giờ, quá trình làm bài hiện tại của bạn sẽ <b>không được lưu lại</b>.
+            </p>
+            <div style="display: flex; gap: 12px;">
+                <button onclick="ExamRunner.closeConfirmModal('exitConfirmModal')"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: white; font-weight: 600; color: #374151; cursor: pointer; transition: all 0.2s;">
+                    Quay lại
+                </button>
+                <button onclick="ExamRunner.confirmExit()"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: #ef4444; font-weight: 600; color: white; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">
+                    Thoát ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="submitConfirmModal" style="z-index: 1100;">
+        <div class="modal-box" style="max-width: 380px; text-align: center; padding: 30px;">
+            <div style="font-size: 48px; margin-bottom: 15px;">📤</div>
+            <h3 style="color: #1f2937; margin-bottom: 10px; font-size: 20px; font-weight: 700;">Xác nhận nộp bài?</h3>
+            <p style="color: #6b7280; margin-bottom: 24px; font-size: 15px; line-height: 1.5;">
+                Bạn đã chắc chắn muốn kết thúc bài thi và xem kết quả chưa?
+            </p>
+            <div style="display: flex; gap: 12px;">
+                <button onclick="ExamRunner.closeConfirmModal('submitConfirmModal')"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: white; font-weight: 600; color: #374151; cursor: pointer; transition: all 0.2s;">
+                    Để xem lại
+                </button>
+                <button onclick="ExamRunner.confirmSubmit()"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: var(--primary-color); font-weight: 600; color: white; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(19, 70, 145, 0.2);">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deleteDocConfirmModal" style="z-index: 9999;">
+        <div class="modal-box" style="max-width: 400px; text-align: center; padding: 30px;">
+            <div
+                style="width: 80px; height: 80px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px;">
+                🗑️
+            </div>
+
+            <h3 style="color: #1f2937; margin-bottom: 10px; font-size: 22px; font-weight: 700;">Xóa tài liệu này?</h3>
+
+            <p style="color: #6b7280; margin-bottom: 24px; font-size: 15px; line-height: 1.6;">
+                Hành động này <b>không thể hoàn tác</b>. Tài liệu sẽ bị xóa vĩnh viễn khỏi
+                hệ thống.
+            </p>
+
+            <div style="display: flex; gap: 12px; pointer-events: auto;">
+                <button onclick="DocumentManager.closeDeleteModal()"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: white; font-weight: 600; color: #374151; cursor: pointer; transition: 0.2s; pointer-events: auto;">
+                    Hủy bỏ
+                </button>
+                <button onclick="DocumentManager.confirmDeleteAction()"
+                    style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: #ef4444; font-weight: 600; color: white; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); pointer-events: auto;">
+                    Xóa ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="createExamModal" style="z-index: 2000;">
+        <div class="modal-box" style="max-width: 700px; max-height: 90vh; display: flex; flex-direction: column;">
+            <button class="btn-close-modal" onclick="ExamCreator.close()">✕</button>
+
+            <div class="modal-header" style="flex-shrink: 0;">
+                <h2>📝 Tạo Đề Từ File</h2>
+                <p>Hỗ trợ file Word (.docx)</p>
+            </div>
+
+            <div style="flex: 1; overflow-y: auto; padding: 4px;">
+
+                <!-- Step 0: Mode Selection -->
+                <div id="step-mode-selection">
+                    <div class="exam-modes-grid"
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px;">
+                        <div class="mode-card" onclick="ExamCreator.selectMode('multiple_choice')"
+                            style="cursor: pointer; border: 2px solid #e5e7eb; border-radius: 12px; padding: 30px; transition: all 0.2s; text-align: center;">
+                            <div style="font-size: 50px; margin-bottom: 15px;">☑️</div>
+                            <h3 style="color: var(--primary-color); margin-bottom: 8px; font-size: 18px;">Trắc nghiệm
+                            </h3>
+                            <p style="font-size: 13px; color: #6b7280; line-height: 1.5;">Câu hỏi có 4 đáp án A, B, C,
+                                D. Chọn 1 đáp án đúng.</p>
+                        </div>
+
+                        <div class="mode-card" onclick="ExamCreator.selectMode('essay')"
+                            style="cursor: pointer; border: 2px solid #e5e7eb; border-radius: 12px; padding: 30px; transition: all 0.2s; text-align: center;">
+                            <div style="font-size: 50px; margin-bottom: 15px;">📝</div>
+                            <h3 style="color: #10b981; margin-bottom: 8px; font-size: 18px;">Tự luận</h3>
+                            <p style="font-size: 13px; color: #6b7280; line-height: 1.5;">Câu hỏi mở, người dùng tự nhập
+                                câu trả lời.</p>
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: #fef3c7; border: 1px solid #fbbf24; padding: 14px; border-radius: 8px; margin-top: 24px; font-size: 13px; color: #92400e;">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"
+                            style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <b>Lưu ý:</b> Chọn loại đề phù hợp với file Word của bạn. Sau khi chọn, hệ thống sẽ tự động phân
+                        tích file.
+                    </div>
+                </div>
+
+                <div id="step-upload" style="display: none;">
+                    <div class="upload-area" onclick="document.getElementById('exam-file-upload').click()"
+                        style="border: 2px dashed #d1d5db; padding: 40px; text-align: center; border-radius: 12px; cursor: pointer; transition: 0.2s; background: #f9fafb;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">
+                            <svg width="40" height="40" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                            </svg>
+                        </div>
+                        <p style="font-weight: 600; color: #4b5563;">Nhấn để chọn file Word (.docx)</p>
+                        <p style="font-size: 13px; color: #6b7280; margin-top: 8px;">
+                            Hệ thống tự động chọn đáp án đúng nếu thấy:<br>
+                            <b>In đậm</b>, <i>In nghiêng</i>, <u>Gạch chân</u>, <span style="color:red">Màu đỏ</span>
+                            hoặc <span style="background: yellow; color: black; padding: 0 4px;">Highlight</span> <br>
+                            Nếu là tự luận thì trong file phải có số câu, số bài VD: Câu 1, Câu 2,... <br>
+                            <i>Lưu ý: Hệ thống sẽ không tự động chọn đáp án đúng cho câu hỏi tự luận.Tính năng này đang
+                                được phát triển.</i>
+
+                        </p>
+                        <input type="file" id="exam-file-upload" accept=".docx" style="display: none;"
+                            onchange="ExamCreator.handleFile(event)">
+                    </div>
+                </div>
+
+                <div id="step-review" style="display: none; flex-direction: column; gap: 15px;">
+                    <div
+                        style="background: #eef2ff; border: 1px solid #c7d2fe; padding: 12px; border-radius: 8px; font-size: 13px; color: #3730a3;">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"
+                            style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <b>Kiểm tra kỹ:</b> Bạn có thể sửa nội dung câu hỏi, chọn lại đáp án đúng hoặc xóa câu hỏi
+                        rác trước khi tạo đề.
+                    </div>
+
+                    <div id="review-list" style="display: flex; flex-direction: column; gap: 15px;"></div>
+                </div>
+
+                <div id="step-config" style="display: none; padding-top: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Tên đề thi</label>
+                        <input type="text" id="new-exam-title" class="auth-input"
+                            placeholder="VD: Kiểm tra 1 tiết Toán">
+                    </div>
+
+                    <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Thời gian (phút)</label>
+                            <input type="number" id="new-exam-time" class="auth-input" value="45">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Môn học</label>
+                            <select id="new-exam-subject" class="auth-input">
+                                <option value="Tự do">Tự do</option>
+                                <option value="Toán">Toán</option>
+                                <option value="Văn">Văn</option>
+                                <option value="Anh">Anh</option>
+                                <option value="Pháp luật">Pháp luật</option>
+                                <option value="Triết học">Triết học</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 20px;">✅</span>
+                            <span style="color: #065f46; font-weight: 600;">Hệ thống đã sẵn sàng!</span>
+                        </div>
+                        <ul style="padding-left: 20px; color: #047857; font-size: 13px; line-height: 1.6;">
+                            <li>Tổng số câu hỏi tìm thấy: <b id="found-questions">0</b></li>
+                            <li>Số câu sẽ lấy vào đề:
+                                <input type="number" id="new-exam-limit"
+                                    style="width: 60px; padding: 4px; border-radius: 4px; border: 1px solid #10b981; font-weight: bold; text-align: center;">
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer-actions"
+                style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5e7eb; display: flex; gap: 10px; flex-shrink: 0;">
+                <button id="btn-back-step" onclick="ExamCreator.backStep()" class="btn-cancel-modal"
+                    style="display: none;">Quay lại</button>
+
+                <button id="btn-main-action" onclick="ExamCreator.nextStep()" class="btn-submit-login">Tiếp tục
+                    ➔</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- COMMUNITY MODALS -->
+    <!-- Create Post Modal -->
+    <div class="modal-overlay" id="createPostModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 600px;">
+            <button class="btn-close-modal" onclick="Community.closeCreatePostModal()">✕</button>
+            <div class="modal-header">
+                <h2>✍️ Tạo Bài Viết Mới</h2>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <textarea id="postContent" class="form-input" placeholder="Bạn đang nghĩ gì?" rows="5"
+                    style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+
+                <div style="margin-top: 16px; display: flex; gap: 12px;">
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer; background: #f9fafb;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Ảnh</span>
+                        <input type="file" id="postImages" accept="image/*" multiple style="display: none;">
+                    </label>
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer; background: #f9fafb;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        <span>File</span>
+                        <input type="file" id="postFiles" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip" multiple
+                            style="display: none;">
+                    </label>
+                </div>
+
+                <!-- Preview Container -->
+                <div id="filePreviewContainer"
+                    style="display: none; margin-top: 16px; padding: 12px; background: #f3f4f6; border-radius: 8px; border: 1px solid #e5e7eb;">
+                    <div id="imagePreview" style="display: none; margin-bottom: 12px;">
+                        <strong style="font-size: 13px;">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Ảnh được chọn:
+                        </strong>
+                        <div id="imagePreviewList"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 8px;">
+                        </div>
+                    </div>
+                    <div id="filePreview" style="display: none;">
+                        <strong style="font-size: 13px;">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            File được chọn:
+                        </strong>
+                        <div id="filePreviewList" style="margin-top: 8px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="Community.closeCreatePostModal()" class="btn-cancel-modal"
+                    style="flex: 1;">Hủy</button>
+                <button class="btn-submit-create-post btn-submit-login" style="flex: 1;">Đăng Bài</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div class="modal-overlay" id="commentModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 550px;">
+            <button class="btn-close-modal" onclick="Community.closeCommentModal()">✕</button>
+            <div class="modal-header">
+                <h2>
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"
+                        style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                        <path
+                            d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
+                    </svg>
+                    Bình Luận
+                </h2>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <!-- Comments List -->
+                <div id="commentsList"
+                    style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; padding: 10px; background: #f9fafb; border-radius: 8px;">
+                    <p style="text-align: center; color: #9ca3af; padding: 20px;">Chưa có bình luận nào</p>
+                </div>
+
+                <!-- Comment Input with Avatar -->
+                <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px;">
+                    <img src="img/avt.png" class="comment-input-avatar"
+                        style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;" alt="avatar">
+                    <div style="flex: 1;">
+                        <textarea id="commentContent" class="form-input" placeholder="Viết bình luận..." rows="3"
+                            style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+                    </div>
+                </div>
+
+                <div style="margin-top: 12px; display: flex; gap: 10px;">
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: #f9fafb; font-size: 13px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Ảnh</span>
+                        <input type="file" id="commentImages" accept="image/*" multiple style="display: none;">
+                    </label>
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: #f9fafb; font-size: 13px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        <span>File</span>
+                        <input type="file" id="commentFiles" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.txt" multiple
+                            style="display: none;">
+                    </label>
+                </div>
+
+                <!-- Preview Container -->
+                <div id="commentFilePreviewContainer"
+                    style="display: none; margin-top: 10px; padding: 10px; background: #f3f4f6; border-radius: 6px; border: 1px solid #e5e7eb; font-size: 12px;">
+                    <div id="commentImagePreview" style="display: none; margin-bottom: 8px;">
+                        <strong>
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Ảnh:
+                        </strong>
+                        <div id="commentImagePreviewList"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; margin-top: 6px;">
+                        </div>
+                    </div>
+                    <div id="commentFilePreview" style="display: none;">
+                        <strong>
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            File:
+                        </strong>
+                        <div id="commentFilePreviewList" style="margin-top: 6px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 16px; display: flex; gap: 10px;">
+                <button onclick="Community.closeCommentModal()" class="btn-cancel-modal" style="flex: 1;">Hủy</button>
+                <button class="btn-submit-comment btn-submit-login" style="flex: 1;">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Comment Modal -->
+    <div class="modal-overlay" id="replyCommentModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 550px;">
+            <button class="btn-close-modal" onclick="Community.closeReplyCommentModal()">✕</button>
+            <div class="modal-header">
+                <h2>
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"
+                        style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                        <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                    Trả Lời Bình Luận
+                </h2>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="replyingToComment"
+                    style="padding: 10px; background: #f3f4f6; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid #6366f1; font-size: 13px;">
+                </div>
+                <textarea id="replyCommentContent" class="form-input" placeholder="Trả lời bình luận..." rows="4"
+                    style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+
+                <div style="margin-top: 12px; display: flex; gap: 10px;">
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: #f9fafb; font-size: 13px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Ảnh</span>
+                        <input type="file" id="replyImages" accept="image/*" multiple style="display: none;">
+                    </label>
+                    <label
+                        style="flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: #f9fafb; font-size: 13px;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        <span>File</span>
+                        <input type="file" id="replyFiles" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.txt" multiple
+                            style="display: none;">
+                    </label>
+                </div>
+
+                <!-- Preview Container -->
+                <div id="replyFilePreviewContainer"
+                    style="display: none; margin-top: 10px; padding: 10px; background: #f3f4f6; border-radius: 6px; border: 1px solid #e5e7eb; font-size: 12px;">
+                    <div id="replyImagePreview" style="display: none; margin-bottom: 8px;">
+                        <strong>
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Ảnh:
+                        </strong>
+                        <div id="replyImagePreviewList"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; margin-top: 6px;">
+                        </div>
+                    </div>
+                    <div id="replyFilePreview" style="display: none;">
+                        <strong>
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"
+                                style="display: inline-block; vertical-align: middle; margin-right: 4px;">
+                                <path
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            File:
+                        </strong>
+                        <div id="replyFilePreviewList" style="margin-top: 6px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 16px; display: flex; gap: 10px;">
+                <button onclick="Community.closeReplyCommentModal()" class="btn-cancel-modal"
+                    style="flex: 1;">Hủy</button>
+                <button onclick="Community.submitReplyComment()" class="btn-submit-login" style="flex: 1;">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Post Modal -->
+    <div class="modal-overlay" id="editPostModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 600px;">
+            <button class="btn-close-modal" onclick="Community.closeEditPostModal()">✕</button>
+            <div class="modal-header">
+                <h2>✏️ Chỉnh Sửa Bài Viết</h2>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <textarea id="editPostContent" class="form-input" placeholder="Nội dung bài viết..." rows="5"
+                    style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="Community.closeEditPostModal()" class="btn-cancel-modal" style="flex: 1;">Hủy</button>
+                <button class="btn-submit-edit-post btn-submit-login" style="flex: 1;">Cập Nhật</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Comment Modal -->
+    <div class="modal-overlay" id="editCommentModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 500px;">
+            <button class="btn-close-modal" onclick="Community.closeEditCommentModal()">✕</button>
+            <div class="modal-header">
+                <h2>✏️ Chỉnh Sửa Bình Luận</h2>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <textarea id="editCommentContent" class="form-input" placeholder="Nội dung bình luận..." rows="4"
+                    style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="Community.closeEditCommentModal()" class="btn-cancel-modal"
+                    style="flex: 1;">Hủy</button>
+                <button onclick="Community.submitEditComment()" class="btn-submit-login" style="flex: 1;">Cập
+                    Nhật</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Reply Modal -->
+    <div class="modal-overlay" id="editReplyModal" style="z-index: 2500; display: none;">
+        <div class="modal-box" style="max-width: 500px;">
+            <button class="btn-close-modal" onclick="Community.closeEditReplyModal()">✕</button>
+            <div class="modal-header">
+                <h2>✏️ Chỉnh Sửa Trả Lời</h2>
+            </div>
+            <div class="modal-body">
+                <textarea id="editReplyContent" class="form-input" placeholder="Nội dung trả lời..." rows="4"
+                    style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+            </div>
+            <div class="modal-footer-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="Community.closeEditReplyModal()" class="btn-cancel-modal" style="flex: 1;">Hủy</button>
+                <button onclick="Community.submitEditReply()" class="btn-submit-login" style="flex: 1;">Cập
+                    Nhật</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Class Modal -->
+    <div class="modal-overlay" id="createClassModal" style="display: none;">
+        <div class="modal-box" style="max-width: 520px;">
+            <button class="btn-close-modal" onclick="Timetable.closeCreateModal()">✕</button>
+            <div class="modal-header">
+                <h2>➕ Thêm Lớp Học</h2>
+                <p>Điền thông tin lớp học vào thời khóa biểu</p>
+            </div>
+            <form id="createClassForm" class="modal-body" style="padding: 16px;">
+                <!-- Row 1: Tên môn học (Full width) -->
+                <div class="form-group">
+                    <label class="form-label">Tên môn học</label>
+                    <input type="text" id="classSubject" class="form-input" placeholder="Ví dụ: Toán cao cấp" required>
+                </div>
+
+                <!-- Row 2: Phòng học | Thứ -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Phòng học</label>
+                        <input type="text" id="classRoom" class="form-input" placeholder="Ví dụ: A101" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cơ sở</label>
+                        <input type="text" id="classCampus" class="form-input" placeholder="Nhập cơ sở">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Thứ</label>
+                        <select id="classDay" class="form-input" required>
+                            <option value="2">Thứ Hai</option>
+                            <option value="3">Thứ Ba</option>
+                            <option value="4">Thứ Tư</option>
+                            <option value="5">Thứ Năm</option>
+                            <option value="6">Thứ Sáu</option>
+                            <option value="7">Thứ Bảy</option>
+                            <option value="CN">Chủ Nhật</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 3: Buổi | Tiết bắt đầu -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Buổi</label>
+                        <select id="classSession" class="form-input" required>
+                            <option value="morning">Sáng</option>
+                            <option value="afternoon">Chiều</option>
+                            <option value="evening">Tối</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tiết bắt đầu</label>
+                        <select id="classStartPeriod" class="form-input" required>
+                            <option value="1">Tiết 1 (06:30)</option>
+                            <option value="2">Tiết 2 (07:20)</option>
+                            <option value="3">Tiết 3 (08:10)</option>
+                            <option value="4">Tiết 4 (09:10)</option>
+                            <option value="5">Tiết 5 (10:00)</option>
+                            <option value="6">Tiết 6 (10:50)</option>
+                            <option value="7">Tiết 7 (12:30)</option>
+                            <option value="8">Tiết 8 (13:20)</option>
+                            <option value="9">Tiết 9 (14:10)</option>
+                            <option value="10">Tiết 10 (15:10)</option>
+                            <option value="11">Tiết 11 (16:00)</option>
+                            <option value="12">Tiết 12 (16:50)</option>
+                            <option value="13">Tiết 13 (17:50)</option>
+                            <option value="14">Tiết 14 (18:40)</option>
+                            <option value="15">Tiết 15 (19:50)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 4: Số tiết (Full width) -->
+                <div class="form-group">
+                    <label class="form-label">Số tiết</label>
+                    <input type="number" id="classNumPeriods" class="form-input" min="1" max="5" value="2" required>
+                </div>
+
+                <!-- Row 5: Date Range (Optional for imported classes) -->
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Ngày bắt đầu (Tùy chọn)</label>
+                        <input type="date" id="classStartDate" class="form-input" placeholder="dd/mm/yyyy">
+                        <small style="color: #6b7280; font-size: 11px;">Để trống để hiển thị mọi tuần</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ngày kết thúc (Tùy chọn)</label>
+                        <input type="date" id="classEndDate" class="form-input" placeholder="dd/mm/yyyy">
+                        <small style="color: #6b7280; font-size: 11px;">Để trống để hiển thị mọi tuần</small>
+                    </div>
+                </div>
+
+                <!-- Thời gian tự động -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Thời gian (Tự động)</label>
+                    <div id="calculatedTime"
+                        style="font-size: 15px; font-weight: 600; color: #6366f1; padding: 8px 12px; background: #f0f2f5; border-radius: 6px; text-align: center;">
+                        06:30 - 08:05</div>
+                </div>
+
+                <button type="button" class="btn-submit-create-class"
+                    style="width: 100%; background: #6366f1; color: white; padding: 11px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 14px;">
+                    💾 Lưu Lớp Học
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔥 MỚI: Class Notes Modal -->
+    <div class="modal-overlay" id="classNotesModal" style="display: none;">
+        <div class="modal-box" style="max-width: 500px; max-height: 85vh; display: flex; flex-direction: column;">
+            <button class="btn-close-modal" onclick="Timetable.closeNotesModal()">✕</button>
+            <div class="modal-header">
+                <h2>📝 Ghi chú & Nhắc nhở</h2>
+                <p id="notesModalSubject" style="color: #6366f1; font-weight: 600;"></p>
+            </div>
+            
+            <div class="modal-body" style="flex: 1; overflow-y: auto; padding: 16px;">
+                <!-- Add Note Form -->
+                <div style="background: #f8fafc; padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <h4 style="margin: 0 0 12px 0; font-size: 14px; color: #374151;">➕ Thêm ghi chú mới</h4>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <input type="text" id="noteContent" class="form-input" placeholder="Nội dung ghi chú (VD: Nộp bài tập)">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label" style="font-size: 12px;">
+                            📅 Hạn chót (Tùy chọn)
+                        </label>
+                        <input type="date" id="noteDeadline" class="form-input" style="cursor: pointer;">
+                    </div>
+                    <button type="button" onclick="Timetable.addNote()" 
+                        style="width: 100%; background: #10b981; color: white; padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        ✓ Thêm Ghi chú
+                    </button>
+                </div>
+
+                <!-- Notes List -->
+                <div id="notesListContainer">
+                    <h4 style="margin: 0 0 12px 0; font-size: 14px; color: #374151;">📋 Danh sách ghi chú</h4>
+                    <div id="notesList" style="display: flex; flex-direction: column; gap: 8px;">
+                        <!-- Notes will be rendered here -->
+                    </div>
+                    <p id="noNotesMessage" style="text-align: center; color: #9ca3af; font-size: 13px; padding: 20px 0;">
+                        Chưa có ghi chú nào
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="./js/main.js"></script>
+    <script src="./js/exam.js"></script>
+    <script src="./js/gpa-calculator.js"></script>
+    <script src="./js/community.js"></script>
+    <script src="./js/chat-widget.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Events Modal -->
+    <div id="eventsModal" class="modal-overlay" style="display: none; z-index: 2050;"
+        onclick="if(event.target === this && window.EventManager) window.EventManager.closeModal()">
+        <div class="modal-box" style="max-width: 700px; max-height: 85vh; display: flex; flex-direction: column;">
+            <button type="button" class="btn-close-modal"
+                onclick="event.stopPropagation(); if(window.EventManager) window.EventManager.closeModal()">✕</button>
+
+            <div class="modal-header">
+                <h2>📅 Quản lý Sự kiện</h2>
+                <p>Thêm và quản lý các sự kiện sắp tới</p>
+            </div>
+
+            <div
+                style="flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;">
+                <!-- LEFT: Form -->
+                <div>
+                    <h3 style="margin: 0 0 16px 0; color: #1f2937; font-size: 15px;">➕ Thêm Sự kiện</h3>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label" style="font-size: 13px;">Tiêu đề</label>
+                        <input type="text" id="eventTitle" class="auth-input" placeholder="VD: Thi cuối kỳ Toán"
+                            maxlength="50">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label" style="font-size: 13px;">Ngày</label>
+                        <input type="date" id="eventDate" class="auth-input">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label" style="font-size: 13px;">Loại</label>
+                        <select id="eventType" class="auth-input">
+                            <option value="exam">🎯 Kỳ thi</option>
+                            <option value="deadline">⏰ Hạn chót</option>
+                            <option value="activity">🎉 Hoạt động</option>
+                        </select>
+                    </div>
+
+                    <button type="button"
+                        onclick="event.stopPropagation(); if(window.EventManager) window.EventManager.handleAddEvent()"
+                        class="btn-submit-login" style="width: 100%; margin-top: 16px;">
+                        Thêm Sự kiện
+                    </button>
+                </div>
+
+                <!-- RIGHT: Events List -->
+                <div>
+                    <h3 style="margin: 0 0 16px 0; color: #1f2937; font-size: 15px;">📋 Danh sách</h3>
+                    <div id="events-modal-list"
+                        style="display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 16px 20px; border-top: 1px solid #e5e7eb; text-align: right;">
+                <button type="button"
+                    onclick="event.stopPropagation(); if(window.EventManager) window.EventManager.closeModal()"
+                    style="padding: 8px 16px; background: #e5e7eb; border: none; border-radius: 6px; color: #374151; cursor: pointer; font-weight: 500;">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Backup & Restore Modal -->
+    <div id="dataSettingsModal" class="modal-overlay" style="display: none; z-index: 2050;">
+        <div class="modal-box" style="max-width: 500px;">
+            <button type="button" class="btn-close-modal" onclick="ModalManager.close('dataSettings')">✕</button>
+
+            <div class="modal-header">
+                <h2>💾 Sao lưu & Khôi phục Dữ liệu</h2>
+                <p>Quản lý dữ liệu học tập của bạn</p>
+            </div>
+
+            <div style="padding: 24px;">
+                <!-- Export Data -->
+                <div class="data-action-card">
+                    <div class="data-action-icon" style="background: #dbeafe;">
+                        <svg width="24" height="24" fill="none" stroke="#2563eb" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="data-action-content">
+                        <h3>Sao lưu dữ liệu</h3>
+                        <p>Xuất toàn bộ dữ liệu (GPA, sự kiện, thời khóa biểu) thành file JSON</p>
+                    </div>
+                    <button type="button" class="btn-data-action" onclick="DataManager.exportData()"
+                        style="background: #2563eb;">
+                        Tải xuống
+                    </button>
+                </div>
+
+                <!-- Import Data -->
+                <div class="data-action-card">
+                    <div class="data-action-icon" style="background: #dcfce7;">
+                        <svg width="24" height="24" fill="none" stroke="#16a34a" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="data-action-content">
+                        <h3>Khôi phục dữ liệu</h3>
+                        <p>Nhập file sao lưu để khôi phục dữ liệu đã lưu</p>
+                    </div>
+                    <button type="button" class="btn-data-action restore" onclick="DataManager.triggerImport()">
+                        Tải lên
+                    </button>
+                </div>
+
+                <!-- Clear Data (Optional) -->
+                <div class="data-action-card" style="border-color: #fecaca;">
+                    <div class="data-action-icon" style="background: #fee2e2;">
+                        <svg width="24" height="24" fill="none" stroke="#dc2626" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="data-action-content">
+                        <h3>Xóa toàn bộ dữ liệu</h3>
+                        <p style="color: #dc2626;">Xóa vĩnh viễn tất cả dữ liệu (không thể hoàn tác)</p>
+                    </div>
+                    <button type="button" class="btn-data-action" onclick="DataManager.clearAllData()"
+                        style="background: #dc2626;">
+                        Xóa tất cả
+                    </button>
+                </div>
+            </div>
+
+            <div style="padding: 16px 20px; border-top: 1px solid #e5e7eb; text-align: right;">
+                <button type="button" onclick="ModalManager.close('dataSettings')"
+                    style="padding: 8px 16px; background: #e5e7eb; border: none; border-radius: 6px; color: #374151; cursor: pointer; font-weight: 500;">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Import (event listener attached in DataManager.init) -->
+    <input type="file" id="backup-file-input" accept=".json" style="display: none;">
+
+    <!-- Import Timetable Modal -->
+    <div class="modal-overlay" id="modal-import-excel" style="display: none; z-index: 2050;">
+        <div class="modal-box" style="max-width: 600px;">
+            <button class="btn-close-modal" onclick="Timetable.closeImportModal()">✕</button>
+
+            <div class="modal-header">
+                <h2>📥 Nhập Thời Khóa Biểu</h2>
+                <p>Hỗ trợ sinh viên HCMUE</p>
+            </div>
+
+            <div style="padding: 24px;">
+
+                <div
+                    style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <h3 style="color: #1e40af; font-size: 15px; margin-bottom: 8px; font-weight: 700;">💡 Bước 1: Chuẩn
+                        bị file Excel</h3>
+                    <p style="font-size: 14px; color: #3b82f6; margin-bottom: 12px; line-height: 1.5;">
+                        Hệ thống cần file Excel để đọc chính xác các ô gộp của trường. Hãy chuyển file PDF thời khóa
+                        biểu của bạn sang Excel trước nhé.
+                    </p>
+                    <a href="https://www.ilovepdf.com/vi/pdf-sang-excel" target="_blank"
+                        style="display: inline-block; background: #3b82f6; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px; transition: 0.2s;">
+                        🚀 Chuyển PDF sang Excel Online
+                    </a>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Bước 2: Chọn file Excel vừa tải về (.xlsx)</label>
+                    <div onclick="document.getElementById('timetable-file-upload').click()"
+                        style="border: 2px dashed #cbd5e1; background: #f8fafc; padding: 30px; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.2s;"
+                        onmouseover="this.style.borderColor='#6366f1'; this.style.background='#eef2ff'"
+                        onmouseout="this.style.borderColor='#cbd5e1'; this.style.background='#f8fafc'">
+
+                        <div style="font-size: 32px; margin-bottom: 8px;">📊</div>
+                        <span style="font-weight: 600; color: #4b5563;">Nhấn vào đây để chọn file Excel</span>
+                        <p style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Chỉ nhận file .xlsx hoặc .xls</p>
+                    </div>
+
+                    <input type="file" id="timetable-file-upload" accept=".xlsx,.xls" style="display: none;"
+                        onchange="Timetable.handleFileSelect(event)">
+                </div>
+
+                <div id="import-preview" style="display: none; margin-top: 20px;">
+                    <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <span style="font-size: 20px;">✅</span>
+                            <h3 style="color: #16a34a; font-size: 16px; font-weight: 700; margin: 0;">File hợp lệ</h3>
+                        </div>
+                        <p id="import-info" style="color: #15803d; font-size: 14px; margin: 0;">
+                            Đã phát hiện <strong id="class-count">0</strong> lớp học trong file
+                        </p>
+                    </div>
+                </div>
+
+                <div id="import-error" style="display: none; margin-top: 20px;">
+                    <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 16px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <span style="font-size: 20px;">❌</span>
+                            <h3 style="color: #dc2626; font-size: 16px; font-weight: 700; margin: 0;">Lỗi</h3>
+                        </div>
+                        <p id="error-message" style="color: #991b1b; font-size: 14px; margin: 0;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; gap: 12px;">
+                <button onclick="Timetable.closeImportModal()" class="btn-cancel-modal" style="flex: 1;">Hủy</button>
+                <button id="btn-confirm-import" onclick="Timetable.confirmImport()" class="btn-submit-login"
+                    style="flex: 1;" disabled>
+                    Lưu Thời Khóa Biểu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Deck Modal -->
+    <div id="createDeckModal" class="modal">
+        <div class="create-modal-container">
+            <!-- Header -->
+            <div class="create-modal-header">
+                <h2>➕ Tạo Bộ Thẻ Mới</h2>
+                <p>Nhập tiêu đề và danh sách các thẻ học</p>
+            </div>
+
+            <!-- Deck Settings -->
+            <div class="deck-settings">
+                <input type="text" id="deckTitle" class="input-deck"
+                    placeholder="Tiêu đề học phần (VD: Tiếng Anh, Toán...)" />
+                <input type="text" id="deckIcon" class="input-deck" placeholder="Icon" value="📚" maxlength="2" />
+                <select id="deckColor" class="input-deck">
+                    <option value="blue">Xanh dương</option>
+                    <option value="purple">Tím</option>
+                    <option value="green">Xanh lá</option>
+                    <option value="red">Đỏ</option>
+                    <option value="orange">Cam</option>
+                    <option value="pink">Hồng</option>
+                </select>
+            </div>
+
+            <!-- Card Input List -->
+            <div id="card-input-list">
+                <!-- Card rows will be added here dynamically -->
+            </div>
+
+            <!-- Footer -->
+            <div class="create-modal-footer">
+                <button type="button" class="btn-add-card-row" onclick="FlashcardManager.addCardRow()">
+                    + Thêm thẻ
+                </button>
+                <button type="button" class="btn-cancel-deck" onclick="FlashcardManager.closeCreateModal()">
+                    Hủy
+                </button>
+                <button type="button" class="btn-save-deck" onclick="FlashcardManager.saveDeck()">
+                    💾 Lưu bộ thẻ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flashcard Study Modal -->
+    <div id="studyModal" class="modal">
+        <div class="study-modal-container">
+            <!-- Header -->
+            <div class="study-modal-header">
+                <h2 id="studyModalTitle">Flashcard Deck</h2>
+                <button type="button" class="btn-close-study" onclick="FlashcardManager.closeStudyModal()"
+                    title="Đóng">×</button>
+            </div>
+
+            <!-- Progress -->
+            <div class="study-progress">
+                <p>Thẻ <span id="cardProgress">1 / 10</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progressBarFill" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Card Container (3D Flip) -->
+            <div class="card-container" onclick="FlashcardManager.flipCard()">
+                <div class="card-inner">
+                    <!-- Front Face (Question) -->
+                    <div class="card-front">
+                        <span class="card-label">Câu hỏi</span>
+                        <p id="cardQuestion">Click để lật thẻ</p>
+                    </div>
+                    <!-- Back Face (Answer) -->
+                    <div class="card-back">
+                        <span class="card-label">Câu trả lời</span>
+                        <p id="cardAnswer">Đáp án sẽ hiện ở đây</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="study-controls">
+                <button type="button" class="btn-nav-card" id="btnPrevCard" onclick="FlashcardManager.prevCard()">
+                    ← Trước
+                </button>
+                <button type="button" class="btn-flip-card" onclick="FlashcardManager.flipCard()">
+                    🔄 Lật thẻ
+                </button>
+                <button type="button" class="btn-nav-card" id="btnNextCard" onclick="FlashcardManager.nextCard()">
+                    Sau →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        // Kiểm tra xem trình duyệt có hỗ trợ Service Worker không
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                
+                // BƯỚC 1: XÓA TẤT CẢ CACHE (Force refresh CSS)
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(name => caches.delete(name)));
+                    console.log('🗑️ Đã xóa toàn bộ cache cũ:', cacheNames);
+                }
+                
+                // BƯỚC 2: Xóa tất cả Service Worker cũ
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                for (let registration of registrations) {
+                    await registration.unregister();
+                    console.log('⚠️ Đã xóa Service Worker cũ');
+                }
+
+                // BƯỚC 3: Đăng ký Service Worker mới với version mới
+                navigator.serviceWorker.register('./service-worker.js?v=FIX_LAYOUT_FINAL')
+                    .then((registration) => {
+                        console.log('✅ Đã cài đặt Service Worker mới:', registration.scope);
+                        // Force reload để áp dụng CSS mới
+                        if (!sessionStorage.getItem('reloaded')) {
+                            sessionStorage.setItem('reloaded', 'true');
+                            window.location.reload(true);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('❌ Lỗi cài đặt Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#" id="bottom-nav-home" class="bottom-nav-item active" onclick="showDashboard(); window.updateBottomNavActiveState && window.updateBottomNavActiveState('home');">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                </path>
+            </svg>
+            <span>Trang chủ</span>
+        </a>
+        <a href="#" id="bottom-nav-library" class="bottom-nav-item" onclick="PageManager.showLibraryPage && PageManager.showLibraryPage(this); window.updateBottomNavActiveState && window.updateBottomNavActiveState('library');">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                </path>
+            </svg>
+            <span>Tài liệu</span>
+        </a>
+        <a href="#" id="bottom-nav-gpa" class="bottom-nav-item" onclick="openGPACalculator(); window.updateBottomNavActiveState && window.updateBottomNavActiveState('gpa');">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+            </svg>
+            <span>Tính GPA</span>
+        </a>
+        <a href="#" id="bottom-nav-community" class="bottom-nav-item" onclick="PageManager.showCommunityPage && PageManager.showCommunityPage(this); window.updateBottomNavActiveState && window.updateBottomNavActiveState('community');">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                </path>
+            </svg>
+            <span>Cộng đồng</span>
+        </a>
+    </nav>
+
+</body>
+
+</html>
